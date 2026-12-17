@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "MA-YT-001",
+  "projectDirectory": "MA-YT-001-importados",
+  "title": "Mangás japoneses | estreia do canal",
+  "status": "waiting-for-media",
+  "fps": 30,
+  "variant": "colecao",
+  "outputs": [
+    { "id": "UnboxingDemo16x9", "width": 1920, "height": 1080 },
+    { "id": "UnboxingDemo9x16", "width": 1080, "height": 1920 }
+  ],
+  "audio": {
+    "normalization": "off-until-source-reviewed",
+    "noiseReduction": "only-if-needed-after-listening",
+    "music": null,
+    "captions": "review-required"
+  },
+  "scenes": [
+    { "id": "gancho", "label": "OS QUATRO MANGÁS", "summary": "Abrir mostrando os quatro mangás.", "durationFrames": 120, "video": null, "sourceInSeconds": null, "sourceOutSeconds": null, "lowerThird": null },
+    { "id": "vinheta", "kind": "brand-intro", "label": "VINHETA MANGÁ ATLAS", "summary": "Intro de identidade de 3,6 s após o gancho.", "durationFrames": 108, "video": null, "sourceInSeconds": null, "sourceOutSeconds": null, "lowerThird": null },
+    { "id": "apresentacao", "label": "MANGÁ ATLAS", "summary": "Apresentação conforme a fala real gravada.", "durationFrames": 120, "video": null, "sourceInSeconds": null, "sourceOutSeconds": null, "lowerThird": { "title": "MANGÁ ATLAS", "work": "CANAL" } },
+    { "id": "bocchi", "label": "BOCCHI THE ROCK! — VOL. 2", "summary": "Mostrar capa, lombada e acabamento conforme o material disponível.", "durationFrames": 180, "video": null, "sourceInSeconds": null, "sourceOutSeconds": null, "lowerThird": { "title": "BOCCHI THE ROCK!", "volume": "VOL. 2" } },
+    { "id": "yurucamp", "label": "YURU CAMP — VOLS. 17–19", "summary": "Mostrar as três edições conforme o material disponível.", "durationFrames": 210, "video": null, "sourceInSeconds": null, "sourceOutSeconds": null, "lowerThird": { "title": "YURU CAMP", "volume": "VOLS. 17–19" } },
+    { "id": "colecao", "label": "COLEÇÃO JAPONESA DE YURU CAMP", "summary": "Mostrar a sequência de volumes 1–19 conforme o briefing.", "durationFrames": 150, "video": null, "sourceInSeconds": null, "sourceOutSeconds": null, "lowerThird": null },
+    { "id": "encerramento", "label": "ACOMPANHE O MANGÁ ATLAS", "summary": "Convite ao canal e Instagram, condicionado à fala gravada.", "durationFrames": 90, "video": null, "sourceInSeconds": null, "sourceOutSeconds": null, "lowerThird": null }
+  ]
+}

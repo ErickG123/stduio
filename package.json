@@ -1,0 +1,48 @@
+{
+  "name": "manga-atlas-youtube-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Estúdio de vídeos do Mangá Atlas, orientado por Codex + Remotion",
+  "scripts": {
+    "preflight": "node scripts/preflight.mjs",
+    "footage:import": "node scripts/import-footage.mjs",
+    "footage:contact-sheets": "node scripts/make-contact-sheets.mjs",
+    "footage:inspect-audio": "node scripts/inspect-audio.mjs",
+    "manifest:check": "node scripts/check-projects.mjs",
+    "shorts:from-video": "node scripts/shorts/from-video.mjs",
+    "shorts:approve": "node scripts/clips/approve.mjs",
+    "shorts:render": "node scripts/clips/render.mjs",
+    "vertical:from-video": "node scripts/native-vertical/from-video.mjs",
+    "vertical:render": "node scripts/clips/render-native.mjs",
+    "captions:import": "node scripts/captions/import-file.mjs",
+    "test": "node --experimental-strip-types --test tests",
+    "test:unit": "node --experimental-strip-types --test tests/captions-and-crops.test.mjs",
+    "studio": "remotion studio src/index.ts",
+    "list": "remotion compositions src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "render:intro": "remotion render src/index.ts IntroMain16x9 out/intro-manga-atlas.mp4 --codec h264",
+    "render:bumper": "remotion render src/index.ts IntroBumper9x16 out/bumper-shorts.mp4 --codec h264",
+    "render:outro": "remotion render src/index.ts EndScreen16x9 out/tela-final.mp4 --codec h264",
+    "render:unboxing-demo": "remotion render src/index.ts UnboxingDemo16x9 out/unboxing-demo.mp4 --codec h264",
+    "render:unboxing-vertical": "remotion render src/index.ts UnboxingDemo9x16 out/unboxing-demo-vertical.mp4 --codec h264",
+    "render:unboxing-news": "remotion render src/index.ts UnboxingNews16x9 out/unboxing-news-demo.mp4 --codec h264",
+    "render:unboxing-shorts": "remotion render src/index.ts UnboxingShorts9x16 out/unboxing-shorts-demo.mp4 --codec h264",
+    "render:short-demo": "remotion render src/index.ts ShortDemo9x16 out/short-demo.mp4 --codec h264"
+  },
+  "dependencies": {
+    "@remotion/captions": "4.0.550",
+    "@remotion/cli": "4.0.550",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "typescript": "^5.9.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

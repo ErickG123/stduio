@@ -1,0 +1,1258 @@
+{
+  "schemaVersion": 1,
+  "language": "pt-BR",
+  "provider": "whisper.cpp",
+  "sourceFile": "01_fonte_horizontal_16x9.mp4",
+  "segments": [
+    {
+      "text": "Chegata 4 mangás japonesis para a coleção, hoje foi mostrado com o cityHack e UDUCAMP.",
+      "startMs": 0,
+      "endMs": 6740,
+      "confidence": 0.4910829606060605,
+      "words": [
+        {
+          "text": "[_BEG_]",
+          "startMs": 0,
+          "endMs": 0,
+          "confidence": 0.927375
+        },
+        {
+          "text": " Che",
+          "startMs": 0,
+          "endMs": 0,
+          "confidence": 0.474058
+        },
+        {
+          "text": "g",
+          "startMs": 310,
+          "endMs": 360,
+          "confidence": 0.923085
+        },
+        {
+          "text": "ata",
+          "startMs": 360,
+          "endMs": 630,
+          "confidence": 0.0779182
+        },
+        {
+          "text": " 4",
+          "startMs": 630,
+          "endMs": 890,
+          "confidence": 0.539229
+        },
+        {
+          "text": " mang",
+          "startMs": 930,
+          "endMs": 1260,
+          "confidence": 0.103907
+        },
+        {
+          "text": "ás",
+          "startMs": 1260,
+          "endMs": 1510,
+          "confidence": 0.569368
+        },
+        {
+          "text": " jap",
+          "startMs": 1530,
+          "endMs": 1680,
+          "confidence": 0.533441
+        },
+        {
+          "text": "ones",
+          "startMs": 1820,
+          "endMs": 2150,
+          "confidence": 0.993239
+        },
+        {
+          "text": "is",
+          "startMs": 2160,
+          "endMs": 2330,
+          "confidence": 0.750753
+        },
+        {
+          "text": " para",
+          "startMs": 2340,
+          "endMs": 2650,
+          "confidence": 0.757905
+        },
+        {
+          "text": " a",
+          "startMs": 2700,
+          "endMs": 2790,
+          "confidence": 0.596781
+        },
+        {
+          "text": " cole",
+          "startMs": 2790,
+          "endMs": 3150,
+          "confidence": 0.508422
+        },
+        {
+          "text": "ção",
+          "startMs": 3150,
+          "endMs": 3510,
+          "confidence": 0.994226
+        },
+        {
+          "text": ",",
+          "startMs": 3800,
+          "endMs": 3800,
+          "confidence": 0.432413
+        },
+        {
+          "text": " hoje",
+          "startMs": 3870,
+          "endMs": 4120,
+          "confidence": 0.392563
+        },
+        {
+          "text": " foi",
+          "startMs": 4120,
+          "endMs": 4340,
+          "confidence": 0.0351709
+        },
+        {
+          "text": " most",
+          "startMs": 4360,
+          "endMs": 4680,
+          "confidence": 0.790104
+        },
+        {
+          "text": "rado",
+          "startMs": 4680,
+          "endMs": 5000,
+          "confidence": 0.946194
+        },
+        {
+          "text": " com",
+          "startMs": 5000,
+          "endMs": 5240,
+          "confidence": 0.108174
+        },
+        {
+          "text": " o",
+          "startMs": 5240,
+          "endMs": 5320,
+          "confidence": 0.141379
+        },
+        {
+          "text": " city",
+          "startMs": 5320,
+          "endMs": 5640,
+          "confidence": 0.141654
+        },
+        {
+          "text": "H",
+          "startMs": 5640,
+          "endMs": 5660,
+          "confidence": 0.253162
+        },
+        {
+          "text": "ack",
+          "startMs": 5730,
+          "endMs": 5960,
+          "confidence": 0.314575
+        },
+        {
+          "text": " e",
+          "startMs": 5960,
+          "endMs": 6040,
+          "confidence": 0.591548
+        },
+        {
+          "text": " U",
+          "startMs": 6040,
+          "endMs": 6120,
+          "confidence": 0.44154
+        },
+        {
+          "text": "D",
+          "startMs": 6120,
+          "endMs": 6160,
+          "confidence": 0.177868
+        },
+        {
+          "text": "U",
+          "startMs": 6260,
+          "endMs": 6280,
+          "confidence": 0.500351
+        },
+        {
+          "text": "C",
+          "startMs": 6280,
+          "endMs": 6360,
+          "confidence": 0.108602
+        },
+        {
+          "text": "AM",
+          "startMs": 6360,
+          "endMs": 6490,
+          "confidence": 0.745872
+        },
+        {
+          "text": "P",
+          "startMs": 6600,
+          "endMs": 6600,
+          "confidence": 0.631443
+        },
+        {
+          "text": ".",
+          "startMs": 6610,
+          "endMs": 6730,
+          "confidence": 0.68893
+        },
+        {
+          "text": "[_TT_337]",
+          "startMs": 6740,
+          "endMs": 6740,
+          "confidence": 0.0144876
+        }
+      ],
+      "reviewRequired": true
+    },
+    {
+      "text": "Começando pelo volume 2 de Vox CityHack, a Estadia Acompanha Uma Cata Chimita, que encontra a música um jeito de se conectar com outras pessoas.",
+      "startMs": 8000,
+      "endMs": 18180,
+      "confidence": 0.6400439738095239,
+      "words": [
+        {
+          "text": " Come",
+          "startMs": 8000,
+          "endMs": 7210,
+          "confidence": 0.812358
+        },
+        {
+          "text": "ç",
+          "startMs": 8000,
+          "endMs": 7440,
+          "confidence": 0.976423
+        },
+        {
+          "text": "ando",
+          "startMs": 8000,
+          "endMs": 7910,
+          "confidence": 0.9879
+        },
+        {
+          "text": " pelo",
+          "startMs": 8310,
+          "endMs": 8380,
+          "confidence": 0.844344
+        },
+        {
+          "text": " volume",
+          "startMs": 8380,
+          "endMs": 9080,
+          "confidence": 0.290151
+        },
+        {
+          "text": " 2",
+          "startMs": 9080,
+          "endMs": 9430,
+          "confidence": 0.527373
+        },
+        {
+          "text": " de",
+          "startMs": 9430,
+          "endMs": 9660,
+          "confidence": 0.922423
+        },
+        {
+          "text": " V",
+          "startMs": 9660,
+          "endMs": 9680,
+          "confidence": 0.211371
+        },
+        {
+          "text": "ox",
+          "startMs": 9820,
+          "endMs": 9970,
+          "confidence": 0.122129
+        },
+        {
+          "text": " City",
+          "startMs": 10050,
+          "endMs": 10450,
+          "confidence": 0.848127
+        },
+        {
+          "text": "H",
+          "startMs": 10470,
+          "endMs": 10580,
+          "confidence": 0.911727
+        },
+        {
+          "text": "ack",
+          "startMs": 10580,
+          "endMs": 10980,
+          "confidence": 0.96227
+        },
+        {
+          "text": ",",
+          "startMs": 10980,
+          "endMs": 11000,
+          "confidence": 0.808912
+        },
+        {
+          "text": " a",
+          "startMs": 11000,
+          "endMs": 11080,
+          "confidence": 0.728371
+        },
+        {
+          "text": " Est",
+          "startMs": 11080,
+          "endMs": 11330,
+          "confidence": 0.450144
+        },
+        {
+          "text": "adia",
+          "startMs": 11330,
+          "endMs": 11510,
+          "confidence": 0.394486
+        },
+        {
+          "text": " A",
+          "startMs": 11650,
+          "endMs": 11740,
+          "confidence": 0.117513
+        },
+        {
+          "text": "com",
+          "startMs": 11870,
+          "endMs": 11990,
+          "confidence": 0.323729
+        },
+        {
+          "text": "pan",
+          "startMs": 12030,
+          "endMs": 12250,
+          "confidence": 0.621897
+        },
+        {
+          "text": "ha",
+          "startMs": 12250,
+          "endMs": 12410,
+          "confidence": 0.989959
+        },
+        {
+          "text": " Uma",
+          "startMs": 12420,
+          "endMs": 12670,
+          "confidence": 0.103953
+        },
+        {
+          "text": " C",
+          "startMs": 12670,
+          "endMs": 12750,
+          "confidence": 0.239624
+        },
+        {
+          "text": "ata",
+          "startMs": 12750,
+          "endMs": 13000,
+          "confidence": 0.571992
+        },
+        {
+          "text": " Ch",
+          "startMs": 13000,
+          "endMs": 13170,
+          "confidence": 0.238274
+        },
+        {
+          "text": "im",
+          "startMs": 13170,
+          "endMs": 13320,
+          "confidence": 0.66445
+        },
+        {
+          "text": "ita",
+          "startMs": 13400,
+          "endMs": 13590,
+          "confidence": 0.346701
+        },
+        {
+          "text": ",",
+          "startMs": 13590,
+          "endMs": 13830,
+          "confidence": 0.93088
+        },
+        {
+          "text": " que",
+          "startMs": 13840,
+          "endMs": 13990,
+          "confidence": 0.55538
+        },
+        {
+          "text": " encontra",
+          "startMs": 14030,
+          "endMs": 14480,
+          "confidence": 0.839631
+        },
+        {
+          "text": " a",
+          "startMs": 14480,
+          "endMs": 14490,
+          "confidence": 0.544642
+        },
+        {
+          "text": " música",
+          "startMs": 14540,
+          "endMs": 14970,
+          "confidence": 0.78399
+        },
+        {
+          "text": " um",
+          "startMs": 14990,
+          "endMs": 15170,
+          "confidence": 0.321728
+        },
+        {
+          "text": " jeito",
+          "startMs": 15180,
+          "endMs": 15630,
+          "confidence": 0.606803
+        },
+        {
+          "text": " de",
+          "startMs": 15630,
+          "endMs": 15810,
+          "confidence": 0.924441
+        },
+        {
+          "text": " se",
+          "startMs": 15810,
+          "endMs": 15990,
+          "confidence": 0.515242
+        },
+        {
+          "text": " conect",
+          "startMs": 16110,
+          "endMs": 16530,
+          "confidence": 0.990393
+        },
+        {
+          "text": "ar",
+          "startMs": 16530,
+          "endMs": 16710,
+          "confidence": 0.996141
+        },
+        {
+          "text": " com",
+          "startMs": 16710,
+          "endMs": 16980,
+          "confidence": 0.973101
+        },
+        {
+          "text": " outras",
+          "startMs": 16980,
+          "endMs": 17520,
+          "confidence": 0.950347
+        },
+        {
+          "text": " pessoas",
+          "startMs": 17520,
+          "endMs": 18180,
+          "confidence": 0.896953
+        },
+        {
+          "text": ".",
+          "startMs": 18180,
+          "endMs": 18180,
+          "confidence": 0.965874
+        },
+        {
+          "text": "[_TT_909]",
+          "startMs": 18180,
+          "endMs": 18180,
+          "confidence": 0.0696999
+        }
+      ],
+      "reviewRequired": false
+    },
+    {
+      "text": "A gata dos volumes 17 de noito e 10 de novidinho UDUCAMP, uma série sobre viragens, acampamentos, atudeza e amimagens.",
+      "startMs": 19380,
+      "endMs": 28380,
+      "confidence": 0.6294901285714287,
+      "words": [
+        {
+          "text": " A",
+          "startMs": 19380,
+          "endMs": 18280,
+          "confidence": 0.578672
+        },
+        {
+          "text": " g",
+          "startMs": 19380,
+          "endMs": 18380,
+          "confidence": 0.0307878
+        },
+        {
+          "text": "ata",
+          "startMs": 19380,
+          "endMs": 18670,
+          "confidence": 0.915492
+        },
+        {
+          "text": " dos",
+          "startMs": 19380,
+          "endMs": 18960,
+          "confidence": 0.615845
+        },
+        {
+          "text": " volumes",
+          "startMs": 19380,
+          "endMs": 19380,
+          "confidence": 0.181864
+        },
+        {
+          "text": " 17",
+          "startMs": 19690,
+          "endMs": 20200,
+          "confidence": 0.469985
+        },
+        {
+          "text": " de",
+          "startMs": 20310,
+          "endMs": 20430,
+          "confidence": 0.502552
+        },
+        {
+          "text": " no",
+          "startMs": 20430,
+          "endMs": 20620,
+          "confidence": 0.197276
+        },
+        {
+          "text": "ito",
+          "startMs": 20620,
+          "endMs": 20890,
+          "confidence": 0.690587
+        },
+        {
+          "text": " e",
+          "startMs": 20910,
+          "endMs": 21010,
+          "confidence": 0.945942
+        },
+        {
+          "text": " 10",
+          "startMs": 21010,
+          "endMs": 21600,
+          "confidence": 0.0761946
+        },
+        {
+          "text": " de",
+          "startMs": 21600,
+          "endMs": 21770,
+          "confidence": 0.381964
+        },
+        {
+          "text": " no",
+          "startMs": 21800,
+          "endMs": 21980,
+          "confidence": 0.714559
+        },
+        {
+          "text": "vid",
+          "startMs": 21980,
+          "endMs": 22240,
+          "confidence": 0.780242
+        },
+        {
+          "text": "inho",
+          "startMs": 22340,
+          "endMs": 22660,
+          "confidence": 0.376031
+        },
+        {
+          "text": " U",
+          "startMs": 22660,
+          "endMs": 22750,
+          "confidence": 0.583463
+        },
+        {
+          "text": "D",
+          "startMs": 22760,
+          "endMs": 22850,
+          "confidence": 0.96804
+        },
+        {
+          "text": "U",
+          "startMs": 22850,
+          "endMs": 22890,
+          "confidence": 0.979699
+        },
+        {
+          "text": "C",
+          "startMs": 23030,
+          "endMs": 23030,
+          "confidence": 0.980181
+        },
+        {
+          "text": "AM",
+          "startMs": 23220,
+          "endMs": 23220,
+          "confidence": 0.99743
+        },
+        {
+          "text": "P",
+          "startMs": 23250,
+          "endMs": 23460,
+          "confidence": 0.997956
+        },
+        {
+          "text": ",",
+          "startMs": 23460,
+          "endMs": 23620,
+          "confidence": 0.577279
+        },
+        {
+          "text": " uma",
+          "startMs": 23620,
+          "endMs": 23860,
+          "confidence": 0.769316
+        },
+        {
+          "text": " série",
+          "startMs": 23860,
+          "endMs": 24350,
+          "confidence": 0.967165
+        },
+        {
+          "text": " sobre",
+          "startMs": 24350,
+          "endMs": 24700,
+          "confidence": 0.448409
+        },
+        {
+          "text": " vir",
+          "startMs": 24780,
+          "endMs": 25000,
+          "confidence": 0.447246
+        },
+        {
+          "text": "agens",
+          "startMs": 25000,
+          "endMs": 25370,
+          "confidence": 0.989081
+        },
+        {
+          "text": ",",
+          "startMs": 25410,
+          "endMs": 25540,
+          "confidence": 0.918513
+        },
+        {
+          "text": " ac",
+          "startMs": 25600,
+          "endMs": 25720,
+          "confidence": 0.516216
+        },
+        {
+          "text": "amp",
+          "startMs": 25720,
+          "endMs": 25930,
+          "confidence": 0.909182
+        },
+        {
+          "text": "ament",
+          "startMs": 25950,
+          "endMs": 26350,
+          "confidence": 0.318782
+        },
+        {
+          "text": "os",
+          "startMs": 26360,
+          "endMs": 26510,
+          "confidence": 0.997543
+        },
+        {
+          "text": ",",
+          "startMs": 26520,
+          "endMs": 26680,
+          "confidence": 0.88326
+        },
+        {
+          "text": " at",
+          "startMs": 26680,
+          "endMs": 26840,
+          "confidence": 0.263145
+        },
+        {
+          "text": "ude",
+          "startMs": 26840,
+          "endMs": 27080,
+          "confidence": 0.41024
+        },
+        {
+          "text": "za",
+          "startMs": 27080,
+          "endMs": 27240,
+          "confidence": 0.195121
+        },
+        {
+          "text": " e",
+          "startMs": 27240,
+          "endMs": 27320,
+          "confidence": 0.918406
+        },
+        {
+          "text": " am",
+          "startMs": 27480,
+          "endMs": 27480,
+          "confidence": 0.795404
+        },
+        {
+          "text": "im",
+          "startMs": 27490,
+          "endMs": 27640,
+          "confidence": 0.566673
+        },
+        {
+          "text": "agens",
+          "startMs": 27640,
+          "endMs": 28030,
+          "confidence": 0.444909
+        },
+        {
+          "text": ".",
+          "startMs": 28040,
+          "endMs": 28380,
+          "confidence": 0.945691
+        },
+        {
+          "text": "[_TT_1419]",
+          "startMs": 28380,
+          "endMs": 28380,
+          "confidence": 0.192242
+        }
+      ],
+      "reviewRequired": false
+    },
+    {
+      "text": "Com essas compras, a coleção japonesa de UDUCAMP Fico atualizada até o volume de 9, olha só como os volumes ficam juntos.",
+      "startMs": 29600,
+      "endMs": 38480,
+      "confidence": 0.7284240000000003,
+      "words": [
+        {
+          "text": "[_BEG_]",
+          "startMs": 29600,
+          "endMs": 29600,
+          "confidence": 1
+        },
+        {
+          "text": " Com",
+          "startMs": 29600,
+          "endMs": 29650,
+          "confidence": 0.42139
+        },
+        {
+          "text": " essas",
+          "startMs": 29910,
+          "endMs": 30260,
+          "confidence": 0.866953
+        },
+        {
+          "text": " comp",
+          "startMs": 30260,
+          "endMs": 30590,
+          "confidence": 0.610441
+        },
+        {
+          "text": "ras",
+          "startMs": 30590,
+          "endMs": 30840,
+          "confidence": 0.984705
+        },
+        {
+          "text": ",",
+          "startMs": 30840,
+          "endMs": 31000,
+          "confidence": 0.931424
+        },
+        {
+          "text": " a",
+          "startMs": 31000,
+          "endMs": 31080,
+          "confidence": 0.587621
+        },
+        {
+          "text": " cole",
+          "startMs": 31080,
+          "endMs": 31280,
+          "confidence": 0.277305
+        },
+        {
+          "text": "ção",
+          "startMs": 31420,
+          "endMs": 31820,
+          "confidence": 0.995226
+        },
+        {
+          "text": " jap",
+          "startMs": 31820,
+          "endMs": 32060,
+          "confidence": 0.944503
+        },
+        {
+          "text": "ones",
+          "startMs": 32070,
+          "endMs": 32400,
+          "confidence": 0.992216
+        },
+        {
+          "text": "a",
+          "startMs": 32400,
+          "endMs": 32460,
+          "confidence": 0.996713
+        },
+        {
+          "text": " de",
+          "startMs": 32560,
+          "endMs": 32640,
+          "confidence": 0.698152
+        },
+        {
+          "text": " U",
+          "startMs": 32640,
+          "endMs": 32720,
+          "confidence": 0.996679
+        },
+        {
+          "text": "D",
+          "startMs": 32720,
+          "endMs": 32780,
+          "confidence": 0.990119
+        },
+        {
+          "text": "U",
+          "startMs": 32800,
+          "endMs": 32880,
+          "confidence": 0.995565
+        },
+        {
+          "text": "C",
+          "startMs": 32880,
+          "endMs": 32950,
+          "confidence": 0.991463
+        },
+        {
+          "text": "AM",
+          "startMs": 32950,
+          "endMs": 33110,
+          "confidence": 0.998401
+        },
+        {
+          "text": "P",
+          "startMs": 33200,
+          "endMs": 33200,
+          "confidence": 0.992793
+        },
+        {
+          "text": " F",
+          "startMs": 33200,
+          "endMs": 33260,
+          "confidence": 0.367254
+        },
+        {
+          "text": "ico",
+          "startMs": 33470,
+          "endMs": 33530,
+          "confidence": 0.312518
+        },
+        {
+          "text": " atual",
+          "startMs": 33530,
+          "endMs": 33940,
+          "confidence": 0.0689616
+        },
+        {
+          "text": "izada",
+          "startMs": 33940,
+          "endMs": 34350,
+          "confidence": 0.728083
+        },
+        {
+          "text": " até",
+          "startMs": 34350,
+          "endMs": 34610,
+          "confidence": 0.4386
+        },
+        {
+          "text": " o",
+          "startMs": 34710,
+          "endMs": 34760,
+          "confidence": 0.742742
+        },
+        {
+          "text": " volume",
+          "startMs": 34760,
+          "endMs": 35260,
+          "confidence": 0.961518
+        },
+        {
+          "text": " de",
+          "startMs": 35260,
+          "endMs": 35420,
+          "confidence": 0.324898
+        },
+        {
+          "text": " 9",
+          "startMs": 35420,
+          "endMs": 35670,
+          "confidence": 0.456996
+        },
+        {
+          "text": ",",
+          "startMs": 35670,
+          "endMs": 35970,
+          "confidence": 0.610605
+        },
+        {
+          "text": " olha",
+          "startMs": 35970,
+          "endMs": 36150,
+          "confidence": 0.127213
+        },
+        {
+          "text": " só",
+          "startMs": 36260,
+          "endMs": 36480,
+          "confidence": 0.959353
+        },
+        {
+          "text": " como",
+          "startMs": 36490,
+          "endMs": 36770,
+          "confidence": 0.898475
+        },
+        {
+          "text": " os",
+          "startMs": 36780,
+          "endMs": 36920,
+          "confidence": 0.741969
+        },
+        {
+          "text": " volumes",
+          "startMs": 36920,
+          "endMs": 37430,
+          "confidence": 0.776571
+        },
+        {
+          "text": " fic",
+          "startMs": 37430,
+          "endMs": 37640,
+          "confidence": 0.695643
+        },
+        {
+          "text": "am",
+          "startMs": 37710,
+          "endMs": 37790,
+          "confidence": 0.984964
+        },
+        {
+          "text": " juntos",
+          "startMs": 37790,
+          "endMs": 38230,
+          "confidence": 0.990932
+        },
+        {
+          "text": ".",
+          "startMs": 38230,
+          "endMs": 38480,
+          "confidence": 0.87149
+        },
+        {
+          "text": "[_TT_444]",
+          "startMs": 38480,
+          "endMs": 38480,
+          "confidence": 0.0780814
+        }
+      ],
+      "reviewRequired": false
+    },
+    {
+      "text": "Estia apenas um vídeo de demonstração de mangás + 2, no canal, teremos um Boxing, notícia e comendações.",
+      "startMs": 39940,
+      "endMs": 48560,
+      "confidence": 0.5371028516129033,
+      "words": [
+        {
+          "text": " Est",
+          "startMs": 39940,
+          "endMs": 38810,
+          "confidence": 0.761721
+        },
+        {
+          "text": "ia",
+          "startMs": 39940,
+          "endMs": 39030,
+          "confidence": 0.755521
+        },
+        {
+          "text": " apenas",
+          "startMs": 39940,
+          "endMs": 39690,
+          "confidence": 0.55461
+        },
+        {
+          "text": " um",
+          "startMs": 39940,
+          "endMs": 39910,
+          "confidence": 0.972441
+        },
+        {
+          "text": " vídeo",
+          "startMs": 40250,
+          "endMs": 40570,
+          "confidence": 0.950636
+        },
+        {
+          "text": " de",
+          "startMs": 40570,
+          "endMs": 40760,
+          "confidence": 0.767218
+        },
+        {
+          "text": " demonst",
+          "startMs": 40820,
+          "endMs": 41570,
+          "confidence": 0.819722
+        },
+        {
+          "text": "ração",
+          "startMs": 41570,
+          "endMs": 42330,
+          "confidence": 0.814233
+        },
+        {
+          "text": " de",
+          "startMs": 42330,
+          "endMs": 42560,
+          "confidence": 0.543072
+        },
+        {
+          "text": " mang",
+          "startMs": 42560,
+          "endMs": 42990,
+          "confidence": 0.514193
+        },
+        {
+          "text": "ás",
+          "startMs": 43000,
+          "endMs": 43330,
+          "confidence": 0.414425
+        },
+        {
+          "text": " +",
+          "startMs": 43330,
+          "endMs": 43430,
+          "confidence": 0.140838
+        },
+        {
+          "text": " 2",
+          "startMs": 43440,
+          "endMs": 43450,
+          "confidence": 0.20924
+        },
+        {
+          "text": ",",
+          "startMs": 43810,
+          "endMs": 44030,
+          "confidence": 0.0767526
+        },
+        {
+          "text": " no",
+          "startMs": 44050,
+          "endMs": 44240,
+          "confidence": 0.313247
+        },
+        {
+          "text": " canal",
+          "startMs": 44240,
+          "endMs": 44690,
+          "confidence": 0.884656
+        },
+        {
+          "text": ",",
+          "startMs": 44690,
+          "endMs": 44860,
+          "confidence": 0.868449
+        },
+        {
+          "text": " t",
+          "startMs": 44860,
+          "endMs": 44950,
+          "confidence": 0.125504
+        },
+        {
+          "text": "eremos",
+          "startMs": 45060,
+          "endMs": 45500,
+          "confidence": 0.766425
+        },
+        {
+          "text": " um",
+          "startMs": 45500,
+          "endMs": 45670,
+          "confidence": 0.602867
+        },
+        {
+          "text": " Box",
+          "startMs": 45710,
+          "endMs": 45930,
+          "confidence": 0.0300445
+        },
+        {
+          "text": "ing",
+          "startMs": 45970,
+          "endMs": 46220,
+          "confidence": 0.890748
+        },
+        {
+          "text": ",",
+          "startMs": 46220,
+          "endMs": 46420,
+          "confidence": 0.867143
+        },
+        {
+          "text": " not",
+          "startMs": 46420,
+          "endMs": 46490,
+          "confidence": 0.326023
+        },
+        {
+          "text": "ícia",
+          "startMs": 46700,
+          "endMs": 47180,
+          "confidence": 0.397527
+        },
+        {
+          "text": " e",
+          "startMs": 47180,
+          "endMs": 47270,
+          "confidence": 0.178914
+        },
+        {
+          "text": " com",
+          "startMs": 47270,
+          "endMs": 47550,
+          "confidence": 0.281565
+        },
+        {
+          "text": "enda",
+          "startMs": 47550,
+          "endMs": 47930,
+          "confidence": 0.601389
+        },
+        {
+          "text": "ções",
+          "startMs": 48050,
+          "endMs": 48540,
+          "confidence": 0.338139
+        },
+        {
+          "text": ".",
+          "startMs": 48540,
+          "endMs": 48560,
+          "confidence": 0.804978
+        },
+        {
+          "text": "[_TT_948]",
+          "startMs": 48560,
+          "endMs": 48560,
+          "confidence": 0.0779473
+        }
+      ],
+      "reviewRequired": true
+    },
+    {
+      "text": "Confida do conteúdo completo no YouTube.",
+      "startMs": 48900,
+      "endMs": 51500,
+      "confidence": 0.5396610777777778,
+      "words": [
+        {
+          "text": " Conf",
+          "startMs": 48900,
+          "endMs": 48860,
+          "confidence": 0.562415
+        },
+        {
+          "text": "ida",
+          "startMs": 48900,
+          "endMs": 49090,
+          "confidence": 0.239608
+        },
+        {
+          "text": " do",
+          "startMs": 49210,
+          "endMs": 49240,
+          "confidence": 0.22368
+        },
+        {
+          "text": " conteúdo",
+          "startMs": 49240,
+          "endMs": 49930,
+          "confidence": 0.766761
+        },
+        {
+          "text": " completo",
+          "startMs": 49930,
+          "endMs": 50540,
+          "confidence": 0.971525
+        },
+        {
+          "text": " no",
+          "startMs": 50540,
+          "endMs": 50580,
+          "confidence": 0.766031
+        },
+        {
+          "text": " YouTube",
+          "startMs": 50700,
+          "endMs": 51220,
+          "confidence": 0.415809
+        },
+        {
+          "text": ".",
+          "startMs": 51230,
+          "endMs": 51500,
+          "confidence": 0.830783
+        },
+        {
+          "text": "[_TT_1095]",
+          "startMs": 51500,
+          "endMs": 51500,
+          "confidence": 0.0803377
+        }
+      ],
+      "reviewRequired": true
+    }
+  ],
+  "reviewRequired": [
+    {
+      "startMs": 0,
+      "endMs": 6740,
+      "text": "Chegata 4 mangás japonesis para a coleção, hoje foi mostrado com o cityHack e UDUCAMP.",
+      "reason": "ASR confidence below 0.62; editorial review required."
+    },
+    {
+      "startMs": 39940,
+      "endMs": 48560,
+      "text": "Estia apenas um vídeo de demonstração de mangás + 2, no canal, teremos um Boxing, notícia e comendações.",
+      "reason": "ASR confidence below 0.62; editorial review required."
+    },
+    {
+      "startMs": 48900,
+      "endMs": 51500,
+      "text": "Confida do conteúdo completo no YouTube.",
+      "reason": "ASR confidence below 0.62; editorial review required."
+    }
+  ]
+}

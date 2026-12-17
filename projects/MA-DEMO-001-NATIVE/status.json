@@ -1,0 +1,13 @@
+{
+  "id": "MA-DEMO-001-NATIVE",
+  "status": "awaiting-editorial-approval",
+  "origin": "native",
+  "sourceId": "src-6d469d411f",
+  "parentVideoId": null,
+  "approved": false,
+  "transcriptionStatus": "completed",
+  "analysisStatus": "complete-needs-visual-review",
+  "renderStatus": "not-rendered",
+  "publishStatus": "not-published",
+  "notes": []
+}

@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "id": "clip-02",
+  "title": "Agora os volumes dezessete, dezoito e dezenove de Yuru Camp. Uma série s",
+  "origin": "derived",
+  "source": {
+    "projectId": "MA-DEMO-001-DERIVED",
+    "path": "footage/MA-DEMO-001-DERIVED/01_fonte_horizontal_16x9.mp4",
+    "parentVideoId": "MANGA-ATLAS-DEMO-001",
+    "sourceInMs": 19477,
+    "sourceOutMs": 38886,
+    "durationMs": 19409,
+    "durationSeconds": 19.409,
+    "fps": 24,
+    "width": 1920,
+    "height": 1080,
+    "aspectRatio": 1.7777777777777777
+  },
+  "editorial": {
+    "hook": "Agora os volumes dezessete, dezoito e dezenove de Yuru Camp",
+    "transcriptText": "Agora os volumes dezessete, dezoito e dezenove de Yuru Camp. Uma série sobre viagens, acampamentos, natureza e amizades. Com essas compras, a coleção japonesa de Yuru Camp ficou atualizada até o volume dezenove. Olha só como os volumes ficam juntos.",
+    "rationale": "Sinais textuais: collection, physical-detail; revisar o trecho audiovisual.",
+    "confidence": 0.805,
+    "contextDependencies": [
+      "Revisar referência de pronomes/deixis no início do corte."
+    ],
+    "signals": [
+      "collection",
+      "physical-detail"
+    ],
+    "status": "proposed",
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "crop": {
+    "mode": "blurred-background",
+    "decisionReason": "Fallback: foco dinâmico ainda não foi revisado.",
+    "keyframes": [
+      {
+        "frame": 0,
+        "x": 50,
+        "y": 50,
+        "source": "auto-center",
+        "confidence": null
+      }
+    ],
+    "subjectBox": null
+  },
+  "captions": {
+    "cues": [
+      {
+        "text": "Agora os volumes dezessete, dezoito e dezenove de Yuru Camp. Uma série sobre viagens, acampamentos, natureza e amizades.",
+        "startMs": 0,
+        "endMs": 9091,
+        "timestampMs": null,
+        "confidence": null
+      },
+      {
+        "text": "Com essas compras, a coleção japonesa de Yuru Camp ficou atualizada até o volume dezenove. Olha só como os volumes ficam juntos.",
+        "startMs": 10191,
+        "endMs": 19409,
+        "timestampMs": null,
+        "confidence": null
+      }
+    ],
+    "wordTimingsAvailable": false,
+    "preset": "shorts"
+  },
+  "platform": {
+    "youtube-shorts": {
+      "title": "Agora os volumes dezessete, dezoito e dezenove de Yuru Camp. Uma série sobre viagens, acam",
+      "description": "Agora os volumes dezessete, dezoito e dezenove de Yuru Camp. Uma série sobre viagens, acampamentos, natureza e amizades. Com essas compras, a coleção japonesa de Yuru Camp ficou atualizada até o volume dezenove. Olha só como os volumes ficam juntos.",
+      "hashtags": [
+        "MangaAtlas"
+      ],
+      "cta": "Assista ao vídeo completo no Mangá Atlas",
+      "parentVideoUrl": null
+    },
+    "instagram-reels": {
+      "title": "Agora os volumes dezessete, dezoito e dezenove de Yuru Camp. Uma série sobre viagens, acam",
+      "description": "Agora os volumes dezessete, dezoito e dezenove de Yuru Camp. Uma série sobre viagens, acampamentos, natureza e amizades. Com essas compras, a coleção japonesa de Yuru Camp ficou atualizada até o volume dezenove. Olha só como os volumes ficam juntos.",
+      "hashtags": [
+        "MangaAtlas"
+      ],
+      "cta": "Assista ao vídeo completo no Mangá Atlas",
+      "parentVideoUrl": null
+    },
+    "tiktok": {
+      "title": "Agora os volumes dezessete, dezoito e dezenove de Yuru Camp. Uma série sobre viagens, acam",
+      "description": "Agora os volumes dezessete, dezoito e dezenove de Yuru Camp. Uma série sobre viagens, acampamentos, natureza e amizades. Com essas compras, a coleção japonesa de Yuru Camp ficou atualizada até o volume dezenove. Olha só como os volumes ficam juntos.",
+      "hashtags": [
+        "MangaAtlas"
+      ],
+      "cta": "Assista ao vídeo completo no Mangá Atlas",
+      "parentVideoUrl": null
+    }
+  },
+  "approval": "proposed"
+}

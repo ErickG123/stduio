@@ -1,0 +1,19 @@
+{
+  "wordTimingsAvailable": false,
+  "cues": [
+    {
+      "text": "Agora os volumes dezessete, dezoito e dezenove de Yuru Camp. Uma série sobre viagens, acampamentos, natureza e amizades.",
+      "startMs": 0,
+      "endMs": 9091,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "Com essas compras, a coleção japonesa de Yuru Camp ficou atualizada até o volume dezenove. Olha só como os volumes ficam juntos.",
+      "startMs": 10191,
+      "endMs": 19409,
+      "timestampMs": null,
+      "confidence": null
+    }
+  ]
+}

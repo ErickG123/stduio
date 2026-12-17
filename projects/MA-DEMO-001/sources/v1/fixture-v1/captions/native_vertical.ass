@@ -1,0 +1,17 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Standard,DejaVu Sans,55,&H00FFFFFF,&H00FFFFFF,&H00100A0A,&H9A000000,-1,0,0,0,100,100,0,0,1,5,2,2,70,70,355,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.50,0:00:02.50,Standard,,0,0,0,,Dica rápida para quem
+Dialogue: 0,0:00:02.50,0:00:04.40,Standard,,0,0,0,,coleciona mangás japoneses.
+Dialogue: 0,0:00:04.40,0:00:07.00,Standard,,0,0,0,,Olha como os volumes ficam
+Dialogue: 0,0:00:07.00,0:00:09.10,Standard,,0,0,0,,bonitos lado a lado
+Dialogue: 0,0:00:09.10,0:00:10.30,Standard,,0,0,0,,na estante.
+Dialogue: 0,0:00:10.30,0:00:11.61,Standard,,0,0,0,,Mais detalhes no Mangá Atlas.

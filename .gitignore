@@ -1,0 +1,11 @@
+node_modules/
+out/
+dist/
+.cache/
+*.log
+.DS_Store
+# Filmagens e áudio pessoais não devem ir para o Git
+public/footage/*
+public/audio/private/*
+!public/footage/.gitkeep
+!public/audio/private/.gitkeep

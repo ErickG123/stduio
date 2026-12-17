@@ -1,0 +1,572 @@
+{
+  "wordTimingsAvailable": false,
+  "cues": [
+    {
+      "text": " A",
+      "startMs": 0,
+      "endMs": -1100,
+      "timestampMs": null,
+      "confidence": 0.578672
+    },
+    {
+      "text": " g",
+      "startMs": 0,
+      "endMs": -1000,
+      "timestampMs": null,
+      "confidence": 0.0307878
+    },
+    {
+      "text": "ata",
+      "startMs": 0,
+      "endMs": -710,
+      "timestampMs": null,
+      "confidence": 0.915492
+    },
+    {
+      "text": " dos",
+      "startMs": 0,
+      "endMs": -420,
+      "timestampMs": null,
+      "confidence": 0.615845
+    },
+    {
+      "text": " volumes",
+      "startMs": 0,
+      "endMs": 0,
+      "timestampMs": null,
+      "confidence": 0.181864
+    },
+    {
+      "text": " 17",
+      "startMs": 310,
+      "endMs": 820,
+      "timestampMs": null,
+      "confidence": 0.469985
+    },
+    {
+      "text": " de",
+      "startMs": 930,
+      "endMs": 1050,
+      "timestampMs": null,
+      "confidence": 0.502552
+    },
+    {
+      "text": " no",
+      "startMs": 1050,
+      "endMs": 1240,
+      "timestampMs": null,
+      "confidence": 0.197276
+    },
+    {
+      "text": "ito",
+      "startMs": 1240,
+      "endMs": 1510,
+      "timestampMs": null,
+      "confidence": 0.690587
+    },
+    {
+      "text": " e",
+      "startMs": 1530,
+      "endMs": 1630,
+      "timestampMs": null,
+      "confidence": 0.945942
+    },
+    {
+      "text": " 10",
+      "startMs": 1630,
+      "endMs": 2220,
+      "timestampMs": null,
+      "confidence": 0.0761946
+    },
+    {
+      "text": " de",
+      "startMs": 2220,
+      "endMs": 2390,
+      "timestampMs": null,
+      "confidence": 0.381964
+    },
+    {
+      "text": " no",
+      "startMs": 2420,
+      "endMs": 2600,
+      "timestampMs": null,
+      "confidence": 0.714559
+    },
+    {
+      "text": "vid",
+      "startMs": 2600,
+      "endMs": 2860,
+      "timestampMs": null,
+      "confidence": 0.780242
+    },
+    {
+      "text": "inho",
+      "startMs": 2960,
+      "endMs": 3280,
+      "timestampMs": null,
+      "confidence": 0.376031
+    },
+    {
+      "text": " U",
+      "startMs": 3280,
+      "endMs": 3370,
+      "timestampMs": null,
+      "confidence": 0.583463
+    },
+    {
+      "text": "D",
+      "startMs": 3380,
+      "endMs": 3470,
+      "timestampMs": null,
+      "confidence": 0.96804
+    },
+    {
+      "text": "U",
+      "startMs": 3470,
+      "endMs": 3510,
+      "timestampMs": null,
+      "confidence": 0.979699
+    },
+    {
+      "text": "C",
+      "startMs": 3650,
+      "endMs": 3650,
+      "timestampMs": null,
+      "confidence": 0.980181
+    },
+    {
+      "text": "AM",
+      "startMs": 3840,
+      "endMs": 3840,
+      "timestampMs": null,
+      "confidence": 0.99743
+    },
+    {
+      "text": "P",
+      "startMs": 3870,
+      "endMs": 4080,
+      "timestampMs": null,
+      "confidence": 0.997956
+    },
+    {
+      "text": ",",
+      "startMs": 4080,
+      "endMs": 4240,
+      "timestampMs": null,
+      "confidence": 0.577279
+    },
+    {
+      "text": " uma",
+      "startMs": 4240,
+      "endMs": 4480,
+      "timestampMs": null,
+      "confidence": 0.769316
+    },
+    {
+      "text": " série",
+      "startMs": 4480,
+      "endMs": 4970,
+      "timestampMs": null,
+      "confidence": 0.967165
+    },
+    {
+      "text": " sobre",
+      "startMs": 4970,
+      "endMs": 5320,
+      "timestampMs": null,
+      "confidence": 0.448409
+    },
+    {
+      "text": " vir",
+      "startMs": 5400,
+      "endMs": 5620,
+      "timestampMs": null,
+      "confidence": 0.447246
+    },
+    {
+      "text": "agens",
+      "startMs": 5620,
+      "endMs": 5990,
+      "timestampMs": null,
+      "confidence": 0.989081
+    },
+    {
+      "text": ",",
+      "startMs": 6030,
+      "endMs": 6160,
+      "timestampMs": null,
+      "confidence": 0.918513
+    },
+    {
+      "text": " ac",
+      "startMs": 6220,
+      "endMs": 6340,
+      "timestampMs": null,
+      "confidence": 0.516216
+    },
+    {
+      "text": "amp",
+      "startMs": 6340,
+      "endMs": 6550,
+      "timestampMs": null,
+      "confidence": 0.909182
+    },
+    {
+      "text": "ament",
+      "startMs": 6570,
+      "endMs": 6970,
+      "timestampMs": null,
+      "confidence": 0.318782
+    },
+    {
+      "text": "os",
+      "startMs": 6980,
+      "endMs": 7130,
+      "timestampMs": null,
+      "confidence": 0.997543
+    },
+    {
+      "text": ",",
+      "startMs": 7140,
+      "endMs": 7300,
+      "timestampMs": null,
+      "confidence": 0.88326
+    },
+    {
+      "text": " at",
+      "startMs": 7300,
+      "endMs": 7460,
+      "timestampMs": null,
+      "confidence": 0.263145
+    },
+    {
+      "text": "ude",
+      "startMs": 7460,
+      "endMs": 7700,
+      "timestampMs": null,
+      "confidence": 0.41024
+    },
+    {
+      "text": "za",
+      "startMs": 7700,
+      "endMs": 7860,
+      "timestampMs": null,
+      "confidence": 0.195121
+    },
+    {
+      "text": " e",
+      "startMs": 7860,
+      "endMs": 7940,
+      "timestampMs": null,
+      "confidence": 0.918406
+    },
+    {
+      "text": " am",
+      "startMs": 8100,
+      "endMs": 8100,
+      "timestampMs": null,
+      "confidence": 0.795404
+    },
+    {
+      "text": "im",
+      "startMs": 8110,
+      "endMs": 8260,
+      "timestampMs": null,
+      "confidence": 0.566673
+    },
+    {
+      "text": "agens",
+      "startMs": 8260,
+      "endMs": 8650,
+      "timestampMs": null,
+      "confidence": 0.444909
+    },
+    {
+      "text": ".",
+      "startMs": 8660,
+      "endMs": 9000,
+      "timestampMs": null,
+      "confidence": 0.945691
+    },
+    {
+      "text": "[_TT_1419]",
+      "startMs": 9000,
+      "endMs": 9000,
+      "timestampMs": null,
+      "confidence": 0.192242
+    },
+    {
+      "text": "[_BEG_]",
+      "startMs": 10220,
+      "endMs": 10220,
+      "timestampMs": null,
+      "confidence": 1
+    },
+    {
+      "text": " Com",
+      "startMs": 10220,
+      "endMs": 10270,
+      "timestampMs": null,
+      "confidence": 0.42139
+    },
+    {
+      "text": " essas",
+      "startMs": 10530,
+      "endMs": 10880,
+      "timestampMs": null,
+      "confidence": 0.866953
+    },
+    {
+      "text": " comp",
+      "startMs": 10880,
+      "endMs": 11210,
+      "timestampMs": null,
+      "confidence": 0.610441
+    },
+    {
+      "text": "ras",
+      "startMs": 11210,
+      "endMs": 11460,
+      "timestampMs": null,
+      "confidence": 0.984705
+    },
+    {
+      "text": ",",
+      "startMs": 11460,
+      "endMs": 11620,
+      "timestampMs": null,
+      "confidence": 0.931424
+    },
+    {
+      "text": " a",
+      "startMs": 11620,
+      "endMs": 11700,
+      "timestampMs": null,
+      "confidence": 0.587621
+    },
+    {
+      "text": " cole",
+      "startMs": 11700,
+      "endMs": 11900,
+      "timestampMs": null,
+      "confidence": 0.277305
+    },
+    {
+      "text": "ção",
+      "startMs": 12040,
+      "endMs": 12440,
+      "timestampMs": null,
+      "confidence": 0.995226
+    },
+    {
+      "text": " jap",
+      "startMs": 12440,
+      "endMs": 12680,
+      "timestampMs": null,
+      "confidence": 0.944503
+    },
+    {
+      "text": "ones",
+      "startMs": 12690,
+      "endMs": 13020,
+      "timestampMs": null,
+      "confidence": 0.992216
+    },
+    {
+      "text": "a",
+      "startMs": 13020,
+      "endMs": 13080,
+      "timestampMs": null,
+      "confidence": 0.996713
+    },
+    {
+      "text": " de",
+      "startMs": 13180,
+      "endMs": 13260,
+      "timestampMs": null,
+      "confidence": 0.698152
+    },
+    {
+      "text": " U",
+      "startMs": 13260,
+      "endMs": 13340,
+      "timestampMs": null,
+      "confidence": 0.996679
+    },
+    {
+      "text": "D",
+      "startMs": 13340,
+      "endMs": 13400,
+      "timestampMs": null,
+      "confidence": 0.990119
+    },
+    {
+      "text": "U",
+      "startMs": 13420,
+      "endMs": 13500,
+      "timestampMs": null,
+      "confidence": 0.995565
+    },
+    {
+      "text": "C",
+      "startMs": 13500,
+      "endMs": 13570,
+      "timestampMs": null,
+      "confidence": 0.991463
+    },
+    {
+      "text": "AM",
+      "startMs": 13570,
+      "endMs": 13730,
+      "timestampMs": null,
+      "confidence": 0.998401
+    },
+    {
+      "text": "P",
+      "startMs": 13820,
+      "endMs": 13820,
+      "timestampMs": null,
+      "confidence": 0.992793
+    },
+    {
+      "text": " F",
+      "startMs": 13820,
+      "endMs": 13880,
+      "timestampMs": null,
+      "confidence": 0.367254
+    },
+    {
+      "text": "ico",
+      "startMs": 14090,
+      "endMs": 14150,
+      "timestampMs": null,
+      "confidence": 0.312518
+    },
+    {
+      "text": " atual",
+      "startMs": 14150,
+      "endMs": 14560,
+      "timestampMs": null,
+      "confidence": 0.0689616
+    },
+    {
+      "text": "izada",
+      "startMs": 14560,
+      "endMs": 14970,
+      "timestampMs": null,
+      "confidence": 0.728083
+    },
+    {
+      "text": " até",
+      "startMs": 14970,
+      "endMs": 15230,
+      "timestampMs": null,
+      "confidence": 0.4386
+    },
+    {
+      "text": " o",
+      "startMs": 15330,
+      "endMs": 15380,
+      "timestampMs": null,
+      "confidence": 0.742742
+    },
+    {
+      "text": " volume",
+      "startMs": 15380,
+      "endMs": 15880,
+      "timestampMs": null,
+      "confidence": 0.961518
+    },
+    {
+      "text": " de",
+      "startMs": 15880,
+      "endMs": 16040,
+      "timestampMs": null,
+      "confidence": 0.324898
+    },
+    {
+      "text": " 9",
+      "startMs": 16040,
+      "endMs": 16290,
+      "timestampMs": null,
+      "confidence": 0.456996
+    },
+    {
+      "text": ",",
+      "startMs": 16290,
+      "endMs": 16590,
+      "timestampMs": null,
+      "confidence": 0.610605
+    },
+    {
+      "text": " olha",
+      "startMs": 16590,
+      "endMs": 16770,
+      "timestampMs": null,
+      "confidence": 0.127213
+    },
+    {
+      "text": " só",
+      "startMs": 16880,
+      "endMs": 17100,
+      "timestampMs": null,
+      "confidence": 0.959353
+    },
+    {
+      "text": " como",
+      "startMs": 17110,
+      "endMs": 17390,
+      "timestampMs": null,
+      "confidence": 0.898475
+    },
+    {
+      "text": " os",
+      "startMs": 17400,
+      "endMs": 17540,
+      "timestampMs": null,
+      "confidence": 0.741969
+    },
+    {
+      "text": " volumes",
+      "startMs": 17540,
+      "endMs": 18050,
+      "timestampMs": null,
+      "confidence": 0.776571
+    },
+    {
+      "text": " fic",
+      "startMs": 18050,
+      "endMs": 18260,
+      "timestampMs": null,
+      "confidence": 0.695643
+    },
+    {
+      "text": "am",
+      "startMs": 18330,
+      "endMs": 18410,
+      "timestampMs": null,
+      "confidence": 0.984964
+    },
+    {
+      "text": " juntos",
+      "startMs": 18410,
+      "endMs": 18850,
+      "timestampMs": null,
+      "confidence": 0.990932
+    },
+    {
+      "text": ".",
+      "startMs": 18850,
+      "endMs": 19100,
+      "timestampMs": null,
+      "confidence": 0.87149
+    },
+    {
+      "text": "[_TT_444]",
+      "startMs": 19100,
+      "endMs": 19100,
+      "timestampMs": null,
+      "confidence": 0.0780814
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "MA-DEMO-001-NATIVE",
+  "type": "native-vertical",
+  "author": "Mangá Atlas",
+  "publishable": false,
+  "status": "awaiting-editorial-approval",
+  "source": {
+    "id": "src-6d469d411f",
+    "path": "footage/MA-DEMO-001-NATIVE/03_vertical_original_9x16_fonte.mp4",
+    "file": "03_vertical_original_9x16_fonte.mp4",
+    "sha256": "6d469d411f5fe3c632cd1822d801d8f3fe214088ff6e88bbd58e86b128ee2760",
+    "bytes": 308646,
+    "origin": "native",
+    "parentVideoId": null,
+    "metadata": {
+      "format": "mov,mp4,m4a,3gp,3g2,mj2",
+      "durationSeconds": 11.75,
+      "sizeBytes": 308646,
+      "streams": [
+        {
+          "index": 0,
+          "type": "video",
+          "codec": "h264",
+          "width": 1080,
+          "height": 1920,
+          "fps": 24,
+          "channels": null,
+          "sampleRate": null
+        },
+        {
+          "index": 1,
+          "type": "audio",
+          "codec": "aac",
+          "width": null,
+          "height": null,
+          "fps": null,
+          "channels": 1,
+          "sampleRate": 48000
+        }
+      ],
+      "video": {
+        "codec": "h264",
+        "width": 1080,
+        "height": 1920,
+        "fps": 24,
+        "fpsText": "24/1",
+        "pixelFormat": "yuvj420p",
+        "rotation": 0
+      },
+      "audioStreams": 1
+    },
+    "aspectValidationPassed": true
+  },
+  "transcription": {
+    "provider": "completed",
+    "localByDefault": true,
+    "wordTimingsAvailable": true,
+    "reviewRequiredCount": 0
+  },
+  "analysis": {
+    "decodePassed": true,
+    "audio": {
+      "status": "measured",
+      "meanVolumeDb": -22.1,
+      "maxVolumeDb": -3.9,
+      "silenceEventsSeconds": [
+        0,
+        0.514312,
+        10.089708,
+        11.733333
+      ]
+    },
+    "sceneChanges": {
+      "status": "measured",
+      "threshold": 0.38,
+      "timestampsSeconds": []
+    },
+    "realVideoReviewed": false,
+    "contactSheet": {
+      "status": "failed",
+      "detail": "file:///C:/Users/erick.alves/Documents/GitHub/studio/scripts/make-contact-sheets.mjs:24\r\n  const output = join(outDir, `${basename(media.file, extname(media.file))}-contact.jpg`);\r\n                                                ^\r\n\r\nReferenceError: extname is not defined\r\n    at file:///C:/Users/erick.alves/Documents/GitHub/studio/scripts/make-contact-sheets.mjs:24:49\r\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\r\n    at async node:internal/modules/esm/loader:633:26\r\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\r\n\r\nNode.js v24.16.0"
+    }
+  },
+  "createdAt": "2026-12-17T17:09:56.127Z"
+}

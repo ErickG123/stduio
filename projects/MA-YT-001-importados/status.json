@@ -1,0 +1,16 @@
+{
+  "id": "MA-YT-001",
+  "status": "foundation-in-progress",
+  "recordings_received": false,
+  "voiceover_received": false,
+  "edit_complete": false,
+  "render_validated": false,
+  "technical_validation": {
+    "preflight": "passed",
+    "typecheck": "blocked-no-dependencies",
+    "remotion_list": "blocked-no-dependencies",
+    "studio_preview": "pending",
+    "render": "pending"
+  },
+  "notes": "Estrutura e preflight conferidos. npm install foi bloqueado pelo cache offline (ENOTCACHED); sem filmagens reais e sem render validado."
+}

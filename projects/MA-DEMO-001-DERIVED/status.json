@@ -1,0 +1,14 @@
+{
+  "id": "MA-DEMO-001-DERIVED",
+  "status": "awaiting-editorial-approval",
+  "origin": "derived",
+  "sourceId": "src-6d011407ab",
+  "parentVideoId": "MANGA-ATLAS-DEMO-001",
+  "approved": false,
+  "transcriptionStatus": "imported-srt",
+  "analysisStatus": "complete-needs-visual-review",
+  "renderStatus": "not-rendered",
+  "publishStatus": "not-published",
+  "notes": [],
+  "candidateCount": 2
+}

@@ -1,0 +1,67 @@
+{
+  "project": "MANGA-ATLAS-DEMO-001",
+  "type": "synthetic_training_fixture",
+  "publishable": false,
+  "source_video": "videos/01_fonte_horizontal_16x9.mp4",
+  "source_fps": 24,
+  "source_resolution": "1920x1080",
+  "duration_s": 52.691,
+  "language": "pt-BR",
+  "narration": "eSpeak synthetic pt-br, not the creator voice",
+  "visuals": "generated vector mock books, NOT actual manga cover art",
+  "segments": [
+    {
+      "kind": "hook",
+      "text": "Chegaram quatro mangás japoneses para a coleção. Hoje vou mostrar Bocchi the Rock e Yuru Camp.",
+      "start": 0.0,
+      "speech_start": 0.3,
+      "speech_end": 6.9708125,
+      "end": 7.7708125,
+      "duration": 7.7708125
+    },
+    {
+      "kind": "bocchi",
+      "text": "Começando pelo volume dois de Bocchi the Rock. A história acompanha uma garota tímida, que encontra na música um jeito de se conectar com outras pessoas.",
+      "start": 7.7708125,
+      "speech_start": 8.0708125,
+      "speech_end": 18.3768125,
+      "end": 19.1768125,
+      "duration": 11.406
+    },
+    {
+      "kind": "yuru",
+      "text": "Agora os volumes dezessete, dezoito e dezenove de Yuru Camp. Uma série sobre viagens, acampamentos, natureza e amizades.",
+      "start": 19.1768125,
+      "speech_start": 19.4768125,
+      "speech_end": 28.567979166666667,
+      "end": 29.367979166666668,
+      "duration": 10.191166666666668
+    },
+    {
+      "kind": "collection",
+      "text": "Com essas compras, a coleção japonesa de Yuru Camp ficou atualizada até o volume dezenove. Olha só como os volumes ficam juntos.",
+      "start": 29.367979166666668,
+      "speech_start": 29.66797916666667,
+      "speech_end": 38.88554166666667,
+      "end": 39.685541666666666,
+      "duration": 10.317562499999998
+    },
+    {
+      "kind": "outro",
+      "text": "Este é apenas um vídeo de demonstração do Mangá Atlas Studio. No canal, teremos unboxings, notícias e recomendações. Confira o conteúdo completo no YouTube.",
+      "start": 39.685541666666666,
+      "speech_start": 39.98554166666666,
+      "speech_end": 51.8913125,
+      "end": 52.691312499999995,
+      "duration": 13.00577083333333
+    }
+  ],
+  "clip_candidates": [
+    {
+      "name": "yuru_camp_collection",
+      "start": 19.177,
+      "end": 39.686,
+      "rationale": "Shows Yuru Camp books and collection with independent context"
+    }
+  ]
+}

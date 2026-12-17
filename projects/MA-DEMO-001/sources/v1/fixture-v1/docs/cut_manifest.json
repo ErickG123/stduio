@@ -1,0 +1,12 @@
+{
+  "source_id": "MANGA-ATLAS-DEMO-001",
+  "clip_type": "derived_from_landscape",
+  "clip_file": "videos/02_corte_derivado_9x16_legendas.mp4",
+  "source_file": "videos/01_fonte_horizontal_16x9.mp4",
+  "source_start_seconds": 19.177,
+  "source_end_seconds": 39.686,
+  "output_duration_seconds": 20.509,
+  "crop_type": "sample_animated_manual_pan",
+  "subtitle_origin": "provided synthetic script - estimated word timestamps, NOT speech recognition",
+  "requires_review_before_publishing": true
+}

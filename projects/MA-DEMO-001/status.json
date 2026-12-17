@@ -1,0 +1,25 @@
+{
+  "id": "MA-DEMO-001",
+  "status": "migrated-validation-in-progress",
+  "type": "synthetic-test-fixture",
+  "publishable": false,
+  "migration": {
+    "sourceDirectory": "Manga_Atlas_Fixtures_Audiovisuais_V1",
+    "sourceRemovedAfterCopyVerification": true,
+    "sourceDirectoryCleanup": "completed",
+    "videoCount": 6,
+    "nonVideoFileCount": 14,
+    "sha256ChecksPassed": 20
+  },
+  "pipelines": {
+    "derived": "MA-DEMO-001-DERIVED",
+    "nativeVertical": "MA-DEMO-001-NATIVE"
+  },
+  "editorialApproval": "pending",
+  "publication": "not-published",
+  "notes": [
+    "Materiais sintéticos de demonstração; não representam edição editorial final.",
+    "Timestamps estimados não são alinhamento de fala.",
+    "Transcrição Whisper da fala sintética requer revisão por baixa qualidade de reconhecimento."
+  ]
+}

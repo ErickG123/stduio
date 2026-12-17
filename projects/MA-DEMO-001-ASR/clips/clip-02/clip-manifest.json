@@ -1,0 +1,575 @@
+{
+  "schemaVersion": 1,
+  "id": "clip-02",
+  "title": "Com essas compras, a coleção japonesa de UDUCAMP Fico atualizada até o v",
+  "origin": "derived",
+  "source": {
+    "projectId": "MA-DEMO-001-ASR",
+    "path": "footage/MA-DEMO-001-ASR/01_fonte_horizontal_16x9.mp4",
+    "parentVideoId": "MANGA-ATLAS-DEMO-001",
+    "sourceInMs": 29600,
+    "sourceOutMs": 48560,
+    "durationMs": 18960,
+    "durationSeconds": 18.96,
+    "fps": 24,
+    "width": 1920,
+    "height": 1080,
+    "aspectRatio": 1.7777777777777777
+  },
+  "editorial": {
+    "hook": "Com essas compras, a coleção japonesa de UDUCAMP Fico atualizada até o volume de 9, olha só como os ",
+    "transcriptText": "Com essas compras, a coleção japonesa de UDUCAMP Fico atualizada até o volume de 9, olha só como os volumes ficam juntos. Estia apenas um vídeo de demonstração de mangás + 2, no canal, teremos um Boxing, notícia e comendações.",
+    "rationale": "Sinais textuais: collection, physical-detail; revisar o trecho audiovisual.",
+    "confidence": 0.804,
+    "contextDependencies": [
+      "Revisar referência de pronomes/deixis no início do corte."
+    ],
+    "signals": [
+      "collection",
+      "physical-detail"
+    ],
+    "status": "proposed",
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "crop": {
+    "mode": "blurred-background",
+    "decisionReason": "Fallback: foco dinâmico ainda não foi revisado.",
+    "keyframes": [
+      {
+        "frame": 0,
+        "x": 50,
+        "y": 50,
+        "source": "auto-center",
+        "confidence": null
+      }
+    ],
+    "subjectBox": null
+  },
+  "captions": {
+    "cues": [
+      {
+        "text": "[_BEG_]",
+        "startMs": 0,
+        "endMs": 0,
+        "timestampMs": 0,
+        "confidence": 1
+      },
+      {
+        "text": " Com",
+        "startMs": 0,
+        "endMs": 50,
+        "timestampMs": 0,
+        "confidence": 0.42139
+      },
+      {
+        "text": " essas",
+        "startMs": 310,
+        "endMs": 660,
+        "timestampMs": 310,
+        "confidence": 0.866953
+      },
+      {
+        "text": " comp",
+        "startMs": 660,
+        "endMs": 990,
+        "timestampMs": 660,
+        "confidence": 0.610441
+      },
+      {
+        "text": "ras",
+        "startMs": 990,
+        "endMs": 1240,
+        "timestampMs": 990,
+        "confidence": 0.984705
+      },
+      {
+        "text": ",",
+        "startMs": 1240,
+        "endMs": 1400,
+        "timestampMs": 1240,
+        "confidence": 0.931424
+      },
+      {
+        "text": " a",
+        "startMs": 1400,
+        "endMs": 1480,
+        "timestampMs": 1400,
+        "confidence": 0.587621
+      },
+      {
+        "text": " cole",
+        "startMs": 1480,
+        "endMs": 1680,
+        "timestampMs": 1480,
+        "confidence": 0.277305
+      },
+      {
+        "text": "ção",
+        "startMs": 1820,
+        "endMs": 2220,
+        "timestampMs": 1820,
+        "confidence": 0.995226
+      },
+      {
+        "text": " jap",
+        "startMs": 2220,
+        "endMs": 2460,
+        "timestampMs": 2220,
+        "confidence": 0.944503
+      },
+      {
+        "text": "ones",
+        "startMs": 2470,
+        "endMs": 2800,
+        "timestampMs": 2470,
+        "confidence": 0.992216
+      },
+      {
+        "text": "a",
+        "startMs": 2800,
+        "endMs": 2860,
+        "timestampMs": 2800,
+        "confidence": 0.996713
+      },
+      {
+        "text": " de",
+        "startMs": 2960,
+        "endMs": 3040,
+        "timestampMs": 2960,
+        "confidence": 0.698152
+      },
+      {
+        "text": " U",
+        "startMs": 3040,
+        "endMs": 3120,
+        "timestampMs": 3040,
+        "confidence": 0.996679
+      },
+      {
+        "text": "D",
+        "startMs": 3120,
+        "endMs": 3180,
+        "timestampMs": 3120,
+        "confidence": 0.990119
+      },
+      {
+        "text": "U",
+        "startMs": 3200,
+        "endMs": 3280,
+        "timestampMs": 3200,
+        "confidence": 0.995565
+      },
+      {
+        "text": "C",
+        "startMs": 3280,
+        "endMs": 3350,
+        "timestampMs": 3280,
+        "confidence": 0.991463
+      },
+      {
+        "text": "AM",
+        "startMs": 3350,
+        "endMs": 3510,
+        "timestampMs": 3350,
+        "confidence": 0.998401
+      },
+      {
+        "text": "P",
+        "startMs": 3600,
+        "endMs": 3600,
+        "timestampMs": 3600,
+        "confidence": 0.992793
+      },
+      {
+        "text": " F",
+        "startMs": 3600,
+        "endMs": 3660,
+        "timestampMs": 3600,
+        "confidence": 0.367254
+      },
+      {
+        "text": "ico",
+        "startMs": 3870,
+        "endMs": 3930,
+        "timestampMs": 3870,
+        "confidence": 0.312518
+      },
+      {
+        "text": " atual",
+        "startMs": 3930,
+        "endMs": 4340,
+        "timestampMs": 3930,
+        "confidence": 0.0689616
+      },
+      {
+        "text": "izada",
+        "startMs": 4340,
+        "endMs": 4750,
+        "timestampMs": 4340,
+        "confidence": 0.728083
+      },
+      {
+        "text": " até",
+        "startMs": 4750,
+        "endMs": 5010,
+        "timestampMs": 4750,
+        "confidence": 0.4386
+      },
+      {
+        "text": " o",
+        "startMs": 5110,
+        "endMs": 5160,
+        "timestampMs": 5110,
+        "confidence": 0.742742
+      },
+      {
+        "text": " volume",
+        "startMs": 5160,
+        "endMs": 5660,
+        "timestampMs": 5160,
+        "confidence": 0.961518
+      },
+      {
+        "text": " de",
+        "startMs": 5660,
+        "endMs": 5820,
+        "timestampMs": 5660,
+        "confidence": 0.324898
+      },
+      {
+        "text": " 9",
+        "startMs": 5820,
+        "endMs": 6070,
+        "timestampMs": 5820,
+        "confidence": 0.456996
+      },
+      {
+        "text": ",",
+        "startMs": 6070,
+        "endMs": 6370,
+        "timestampMs": 6070,
+        "confidence": 0.610605
+      },
+      {
+        "text": " olha",
+        "startMs": 6370,
+        "endMs": 6550,
+        "timestampMs": 6370,
+        "confidence": 0.127213
+      },
+      {
+        "text": " só",
+        "startMs": 6660,
+        "endMs": 6880,
+        "timestampMs": 6660,
+        "confidence": 0.959353
+      },
+      {
+        "text": " como",
+        "startMs": 6890,
+        "endMs": 7170,
+        "timestampMs": 6890,
+        "confidence": 0.898475
+      },
+      {
+        "text": " os",
+        "startMs": 7180,
+        "endMs": 7320,
+        "timestampMs": 7180,
+        "confidence": 0.741969
+      },
+      {
+        "text": " volumes",
+        "startMs": 7320,
+        "endMs": 7830,
+        "timestampMs": 7320,
+        "confidence": 0.776571
+      },
+      {
+        "text": " fic",
+        "startMs": 7830,
+        "endMs": 8040,
+        "timestampMs": 7830,
+        "confidence": 0.695643
+      },
+      {
+        "text": "am",
+        "startMs": 8110,
+        "endMs": 8190,
+        "timestampMs": 8110,
+        "confidence": 0.984964
+      },
+      {
+        "text": " juntos",
+        "startMs": 8190,
+        "endMs": 8630,
+        "timestampMs": 8190,
+        "confidence": 0.990932
+      },
+      {
+        "text": ".",
+        "startMs": 8630,
+        "endMs": 8880,
+        "timestampMs": 8630,
+        "confidence": 0.87149
+      },
+      {
+        "text": "[_TT_444]",
+        "startMs": 8880,
+        "endMs": 8880,
+        "timestampMs": 8880,
+        "confidence": 0.0780814
+      },
+      {
+        "text": " Est",
+        "startMs": 10340,
+        "endMs": 9210,
+        "timestampMs": 10340,
+        "confidence": 0.761721
+      },
+      {
+        "text": "ia",
+        "startMs": 10340,
+        "endMs": 9430,
+        "timestampMs": 10340,
+        "confidence": 0.755521
+      },
+      {
+        "text": " apenas",
+        "startMs": 10340,
+        "endMs": 10090,
+        "timestampMs": 10340,
+        "confidence": 0.55461
+      },
+      {
+        "text": " um",
+        "startMs": 10340,
+        "endMs": 10310,
+        "timestampMs": 10340,
+        "confidence": 0.972441
+      },
+      {
+        "text": " vídeo",
+        "startMs": 10650,
+        "endMs": 10970,
+        "timestampMs": 10650,
+        "confidence": 0.950636
+      },
+      {
+        "text": " de",
+        "startMs": 10970,
+        "endMs": 11160,
+        "timestampMs": 10970,
+        "confidence": 0.767218
+      },
+      {
+        "text": " demonst",
+        "startMs": 11220,
+        "endMs": 11970,
+        "timestampMs": 11220,
+        "confidence": 0.819722
+      },
+      {
+        "text": "ração",
+        "startMs": 11970,
+        "endMs": 12730,
+        "timestampMs": 11970,
+        "confidence": 0.814233
+      },
+      {
+        "text": " de",
+        "startMs": 12730,
+        "endMs": 12960,
+        "timestampMs": 12730,
+        "confidence": 0.543072
+      },
+      {
+        "text": " mang",
+        "startMs": 12960,
+        "endMs": 13390,
+        "timestampMs": 12960,
+        "confidence": 0.514193
+      },
+      {
+        "text": "ás",
+        "startMs": 13400,
+        "endMs": 13730,
+        "timestampMs": 13400,
+        "confidence": 0.414425
+      },
+      {
+        "text": " +",
+        "startMs": 13730,
+        "endMs": 13830,
+        "timestampMs": 13730,
+        "confidence": 0.140838
+      },
+      {
+        "text": " 2",
+        "startMs": 13840,
+        "endMs": 13850,
+        "timestampMs": 13840,
+        "confidence": 0.20924
+      },
+      {
+        "text": ",",
+        "startMs": 14210,
+        "endMs": 14430,
+        "timestampMs": 14210,
+        "confidence": 0.0767526
+      },
+      {
+        "text": " no",
+        "startMs": 14450,
+        "endMs": 14640,
+        "timestampMs": 14450,
+        "confidence": 0.313247
+      },
+      {
+        "text": " canal",
+        "startMs": 14640,
+        "endMs": 15090,
+        "timestampMs": 14640,
+        "confidence": 0.884656
+      },
+      {
+        "text": ",",
+        "startMs": 15090,
+        "endMs": 15260,
+        "timestampMs": 15090,
+        "confidence": 0.868449
+      },
+      {
+        "text": " t",
+        "startMs": 15260,
+        "endMs": 15350,
+        "timestampMs": 15260,
+        "confidence": 0.125504
+      },
+      {
+        "text": "eremos",
+        "startMs": 15460,
+        "endMs": 15900,
+        "timestampMs": 15460,
+        "confidence": 0.766425
+      },
+      {
+        "text": " um",
+        "startMs": 15900,
+        "endMs": 16070,
+        "timestampMs": 15900,
+        "confidence": 0.602867
+      },
+      {
+        "text": " Box",
+        "startMs": 16110,
+        "endMs": 16330,
+        "timestampMs": 16110,
+        "confidence": 0.0300445
+      },
+      {
+        "text": "ing",
+        "startMs": 16370,
+        "endMs": 16620,
+        "timestampMs": 16370,
+        "confidence": 0.890748
+      },
+      {
+        "text": ",",
+        "startMs": 16620,
+        "endMs": 16820,
+        "timestampMs": 16620,
+        "confidence": 0.867143
+      },
+      {
+        "text": " not",
+        "startMs": 16820,
+        "endMs": 16890,
+        "timestampMs": 16820,
+        "confidence": 0.326023
+      },
+      {
+        "text": "ícia",
+        "startMs": 17100,
+        "endMs": 17580,
+        "timestampMs": 17100,
+        "confidence": 0.397527
+      },
+      {
+        "text": " e",
+        "startMs": 17580,
+        "endMs": 17670,
+        "timestampMs": 17580,
+        "confidence": 0.178914
+      },
+      {
+        "text": " com",
+        "startMs": 17670,
+        "endMs": 17950,
+        "timestampMs": 17670,
+        "confidence": 0.281565
+      },
+      {
+        "text": "enda",
+        "startMs": 17950,
+        "endMs": 18330,
+        "timestampMs": 17950,
+        "confidence": 0.601389
+      },
+      {
+        "text": "ções",
+        "startMs": 18450,
+        "endMs": 18940,
+        "timestampMs": 18450,
+        "confidence": 0.338139
+      },
+      {
+        "text": ".",
+        "startMs": 18940,
+        "endMs": 18960,
+        "timestampMs": 18940,
+        "confidence": 0.804978
+      },
+      {
+        "text": "[_TT_948]",
+        "startMs": 18960,
+        "endMs": 18960,
+        "timestampMs": 18960,
+        "confidence": 0.0779473
+      }
+    ],
+    "wordTimingsAvailable": true,
+    "preset": "shorts"
+  },
+  "platform": {
+    "youtube-shorts": {
+      "title": "Com essas compras, a coleção japonesa de UDUCAMP Fico atualizada até o volume de 9, olha s",
+      "description": "Com essas compras, a coleção japonesa de UDUCAMP Fico atualizada até o volume de 9, olha só como os volumes ficam juntos. Estia apenas um vídeo de demonstração de mangás + 2, no canal, teremos um Boxing, notícia e comendações.",
+      "hashtags": [
+        "MangaAtlas"
+      ],
+      "cta": "Assista ao vídeo completo no Mangá Atlas",
+      "parentVideoUrl": null
+    },
+    "instagram-reels": {
+      "title": "Com essas compras, a coleção japonesa de UDUCAMP Fico atualizada até o volume de 9, olha s",
+      "description": "Com essas compras, a coleção japonesa de UDUCAMP Fico atualizada até o volume de 9, olha só como os volumes ficam juntos. Estia apenas um vídeo de demonstração de mangás + 2, no canal, teremos um Boxing, notícia e comendações.",
+      "hashtags": [
+        "MangaAtlas"
+      ],
+      "cta": "Assista ao vídeo completo no Mangá Atlas",
+      "parentVideoUrl": null
+    },
+    "tiktok": {
+      "title": "Com essas compras, a coleção japonesa de UDUCAMP Fico atualizada até o volume de 9, olha s",
+      "description": "Com essas compras, a coleção japonesa de UDUCAMP Fico atualizada até o volume de 9, olha só como os volumes ficam juntos. Estia apenas um vídeo de demonstração de mangás + 2, no canal, teremos um Boxing, notícia e comendações.",
+      "hashtags": [
+        "MangaAtlas"
+      ],
+      "cta": "Assista ao vídeo completo no Mangá Atlas",
+      "parentVideoUrl": null
+    }
+  },
+  "approval": "proposed"
+}

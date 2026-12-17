@@ -1,0 +1,641 @@
+{
+  "note": "ESTIMATED WORD ALIGNMENT FOR TECHNICAL FIXTURE. Not true speech forced alignment. QA must test by listening.",
+  "tokens": [
+    {
+      "text": "Chegaram",
+      "start": 0.3,
+      "end": 0.976,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "quatro",
+      "start": 0.976,
+      "end": 1.482,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "mangás",
+      "start": 1.482,
+      "end": 1.989,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "japoneses",
+      "start": 1.989,
+      "end": 2.749,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "para",
+      "start": 2.749,
+      "end": 3.087,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "a",
+      "start": 3.087,
+      "end": 3.255,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "coleção.",
+      "start": 3.255,
+      "end": 3.847,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "Hoje",
+      "start": 3.847,
+      "end": 4.184,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "vou",
+      "start": 4.184,
+      "end": 4.438,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "mostrar",
+      "start": 4.438,
+      "end": 5.029,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "Bocchi",
+      "start": 5.029,
+      "end": 5.535,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "the",
+      "start": 5.535,
+      "end": 5.789,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "Rock",
+      "start": 5.789,
+      "end": 6.126,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "e",
+      "start": 6.126,
+      "end": 6.295,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "Yuru",
+      "start": 6.295,
+      "end": 6.633,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "Camp.",
+      "start": 6.633,
+      "end": 6.971,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "Começando",
+      "start": 8.071,
+      "end": 8.807,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "pelo",
+      "start": 8.807,
+      "end": 9.134,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "volume",
+      "start": 9.134,
+      "end": 9.625,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "dois",
+      "start": 9.625,
+      "end": 9.952,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "de",
+      "start": 9.952,
+      "end": 10.116,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "Bocchi",
+      "start": 10.116,
+      "end": 10.606,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "the",
+      "start": 10.606,
+      "end": 10.852,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "Rock.",
+      "start": 10.852,
+      "end": 11.179,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "A",
+      "start": 11.179,
+      "end": 11.343,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "história",
+      "start": 11.343,
+      "end": 11.997,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "acompanha",
+      "start": 11.997,
+      "end": 12.733,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "uma",
+      "start": 12.733,
+      "end": 12.978,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "garota",
+      "start": 12.978,
+      "end": 13.469,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "tímida,",
+      "start": 13.469,
+      "end": 13.96,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "que",
+      "start": 13.96,
+      "end": 14.205,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "encontra",
+      "start": 14.205,
+      "end": 14.86,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "na",
+      "start": 14.86,
+      "end": 15.023,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "música",
+      "start": 15.023,
+      "end": 15.514,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "um",
+      "start": 15.514,
+      "end": 15.678,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "jeito",
+      "start": 15.678,
+      "end": 16.087,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "de",
+      "start": 16.087,
+      "end": 16.25,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "se",
+      "start": 16.25,
+      "end": 16.414,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "conectar",
+      "start": 16.414,
+      "end": 17.068,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "com",
+      "start": 17.068,
+      "end": 17.313,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "outras",
+      "start": 17.313,
+      "end": 17.804,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "pessoas.",
+      "start": 17.804,
+      "end": 18.377,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "Agora",
+      "start": 19.477,
+      "end": 19.931,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "os",
+      "start": 19.931,
+      "end": 20.113,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "volumes",
+      "start": 20.113,
+      "end": 20.75,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "dezessete,",
+      "start": 20.75,
+      "end": 21.568,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "dezoito",
+      "start": 21.568,
+      "end": 22.204,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "e",
+      "start": 22.204,
+      "end": 22.386,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "dezenove",
+      "start": 22.386,
+      "end": 23.113,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "de",
+      "start": 23.113,
+      "end": 23.295,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "Yuru",
+      "start": 23.295,
+      "end": 23.659,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "Camp.",
+      "start": 23.659,
+      "end": 24.022,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "Uma",
+      "start": 24.022,
+      "end": 24.295,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "série",
+      "start": 24.295,
+      "end": 24.75,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "sobre",
+      "start": 24.75,
+      "end": 25.204,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "viagens,",
+      "start": 25.204,
+      "end": 25.841,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "acampamentos,",
+      "start": 25.841,
+      "end": 26.932,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "natureza",
+      "start": 26.932,
+      "end": 27.659,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "e",
+      "start": 27.659,
+      "end": 27.841,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "amizades.",
+      "start": 27.841,
+      "end": 28.568,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "Com",
+      "start": 29.668,
+      "end": 29.929,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "essas",
+      "start": 29.929,
+      "end": 30.364,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "compras,",
+      "start": 30.364,
+      "end": 30.972,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "a",
+      "start": 30.972,
+      "end": 31.146,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "coleção",
+      "start": 31.146,
+      "end": 31.755,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "japonesa",
+      "start": 31.755,
+      "end": 32.451,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "de",
+      "start": 32.451,
+      "end": 32.625,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "Yuru",
+      "start": 32.625,
+      "end": 32.972,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "Camp",
+      "start": 32.972,
+      "end": 33.32,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "ficou",
+      "start": 33.32,
+      "end": 33.755,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "atualizada",
+      "start": 33.755,
+      "end": 34.625,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "até",
+      "start": 34.625,
+      "end": 34.885,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "o",
+      "start": 34.885,
+      "end": 35.059,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "volume",
+      "start": 35.059,
+      "end": 35.581,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "dezenove.",
+      "start": 35.581,
+      "end": 36.277,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "Olha",
+      "start": 36.277,
+      "end": 36.625,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "só",
+      "start": 36.625,
+      "end": 36.799,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "como",
+      "start": 36.799,
+      "end": 37.146,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "os",
+      "start": 37.146,
+      "end": 37.32,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "volumes",
+      "start": 37.32,
+      "end": 37.929,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "ficam",
+      "start": 37.929,
+      "end": 38.364,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "juntos.",
+      "start": 38.364,
+      "end": 38.886,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "Este",
+      "start": 39.986,
+      "end": 40.349,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "é",
+      "start": 40.349,
+      "end": 40.531,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "apenas",
+      "start": 40.531,
+      "end": 41.076,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "um",
+      "start": 41.076,
+      "end": 41.258,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "vídeo",
+      "start": 41.258,
+      "end": 41.712,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "de",
+      "start": 41.712,
+      "end": 41.894,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "demonstração",
+      "start": 41.894,
+      "end": 42.985,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "do",
+      "start": 42.985,
+      "end": 43.166,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "Mangá",
+      "start": 43.166,
+      "end": 43.621,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "Atlas",
+      "start": 43.621,
+      "end": 44.075,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "Studio.",
+      "start": 44.075,
+      "end": 44.621,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "No",
+      "start": 44.621,
+      "end": 44.802,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "canal,",
+      "start": 44.802,
+      "end": 45.257,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "teremos",
+      "start": 45.257,
+      "end": 45.893,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "unboxings,",
+      "start": 45.893,
+      "end": 46.711,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "notícias",
+      "start": 46.711,
+      "end": 47.438,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "e",
+      "start": 47.438,
+      "end": 47.62,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "recomendações.",
+      "start": 47.62,
+      "end": 48.801,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "Confira",
+      "start": 48.801,
+      "end": 49.437,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "o",
+      "start": 49.437,
+      "end": 49.619,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "conteúdo",
+      "start": 49.619,
+      "end": 50.346,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "completo",
+      "start": 50.346,
+      "end": 51.073,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "no",
+      "start": 51.073,
+      "end": 51.255,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    },
+    {
+      "text": "YouTube.",
+      "start": 51.255,
+      "end": 51.891,
+      "source": "heuristic_from_script_NOT_forced_alignment"
+    }
+  ]
+}

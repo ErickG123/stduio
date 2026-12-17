@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "id": "clip-01",
+  "title": "Com essas compras, a coleção japonesa de Yuru Camp ficou atualizada até ",
+  "origin": "derived",
+  "source": {
+    "projectId": "MA-DEMO-001-DERIVED",
+    "path": "footage/MA-DEMO-001-DERIVED/01_fonte_horizontal_16x9.mp4",
+    "parentVideoId": "MANGA-ATLAS-DEMO-001",
+    "sourceInMs": 29668,
+    "sourceOutMs": 51891,
+    "durationMs": 22223,
+    "durationSeconds": 22.223,
+    "fps": 24,
+    "width": 1920,
+    "height": 1080,
+    "aspectRatio": 1.7777777777777777
+  },
+  "editorial": {
+    "hook": "Com essas compras, a coleção japonesa de Yuru Camp ficou atualizada até o volume dezenove",
+    "transcriptText": "Com essas compras, a coleção japonesa de Yuru Camp ficou atualizada até o volume dezenove. Olha só como os volumes ficam juntos. Este é apenas um vídeo de demonstração do Mangá Atlas Studio. No canal, teremos unboxings, notícias e recomendações. Confira o conteúdo completo no YouTube.",
+    "rationale": "Sinais textuais: collection, physical-detail; revisar o trecho audiovisual.",
+    "confidence": 0.811,
+    "contextDependencies": [
+      "Revisar referência de pronomes/deixis no início do corte."
+    ],
+    "signals": [
+      "collection",
+      "physical-detail"
+    ],
+    "status": "proposed",
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "crop": {
+    "mode": "blurred-background",
+    "decisionReason": "Fallback: foco dinâmico ainda não foi revisado.",
+    "keyframes": [
+      {
+        "frame": 0,
+        "x": 50,
+        "y": 50,
+        "source": "auto-center",
+        "confidence": null
+      }
+    ],
+    "subjectBox": null
+  },
+  "captions": {
+    "cues": [
+      {
+        "text": "Com essas compras, a coleção japonesa de Yuru Camp ficou atualizada até o volume dezenove. Olha só como os volumes ficam juntos.",
+        "startMs": 0,
+        "endMs": 9218,
+        "timestampMs": null,
+        "confidence": null
+      },
+      {
+        "text": "Este é apenas um vídeo de demonstração do Mangá Atlas Studio. No canal, teremos unboxings, notícias e recomendações. Confira o conteúdo completo no YouTube.",
+        "startMs": 10318,
+        "endMs": 22223,
+        "timestampMs": null,
+        "confidence": null
+      }
+    ],
+    "wordTimingsAvailable": false,
+    "preset": "shorts"
+  },
+  "platform": {
+    "youtube-shorts": {
+      "title": "Com essas compras, a coleção japonesa de Yuru Camp ficou atualizada até o volume dezenove.",
+      "description": "Com essas compras, a coleção japonesa de Yuru Camp ficou atualizada até o volume dezenove. Olha só como os volumes ficam juntos. Este é apenas um vídeo de demonstração do Mangá Atlas Studio. No canal, teremos unboxings, notícias e recomendações. Confira o conteúdo completo no YouTube.",
+      "hashtags": [
+        "MangaAtlas"
+      ],
+      "cta": "Assista ao vídeo completo no Mangá Atlas",
+      "parentVideoUrl": null
+    },
+    "instagram-reels": {
+      "title": "Com essas compras, a coleção japonesa de Yuru Camp ficou atualizada até o volume dezenove.",
+      "description": "Com essas compras, a coleção japonesa de Yuru Camp ficou atualizada até o volume dezenove. Olha só como os volumes ficam juntos. Este é apenas um vídeo de demonstração do Mangá Atlas Studio. No canal, teremos unboxings, notícias e recomendações. Confira o conteúdo completo no YouTube.",
+      "hashtags": [
+        "MangaAtlas"
+      ],
+      "cta": "Assista ao vídeo completo no Mangá Atlas",
+      "parentVideoUrl": null
+    },
+    "tiktok": {
+      "title": "Com essas compras, a coleção japonesa de Yuru Camp ficou atualizada até o volume dezenove.",
+      "description": "Com essas compras, a coleção japonesa de Yuru Camp ficou atualizada até o volume dezenove. Olha só como os volumes ficam juntos. Este é apenas um vídeo de demonstração do Mangá Atlas Studio. No canal, teremos unboxings, notícias e recomendações. Confira o conteúdo completo no YouTube.",
+      "hashtags": [
+        "MangaAtlas"
+      ],
+      "cta": "Assista ao vídeo completo no Mangá Atlas",
+      "parentVideoUrl": null
+    }
+  },
+  "approval": "proposed"
+}

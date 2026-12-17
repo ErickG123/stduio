@@ -1,0 +1,39 @@
+{
+  "sourceId": "src-6d011407ab",
+  "parentVideoId": "MANGA-ATLAS-DEMO-001",
+  "heuristicOnly": true,
+  "candidates": [
+    {
+      "clipId": "clip-01",
+      "startMs": 29668,
+      "endMs": 51891,
+      "durationMs": 22223,
+      "score": 0.811,
+      "rationale": "Sinais textuais: collection, physical-detail; revisar o trecho audiovisual.",
+      "contextDependencies": [
+        "Revisar referência de pronomes/deixis no início do corte."
+      ],
+      "approval": "proposed",
+      "crop": {
+        "mode": "blurred-background",
+        "reason": "Fallback: foco dinâmico ainda não foi revisado."
+      }
+    },
+    {
+      "clipId": "clip-02",
+      "startMs": 19477,
+      "endMs": 38886,
+      "durationMs": 19409,
+      "score": 0.805,
+      "rationale": "Sinais textuais: collection, physical-detail; revisar o trecho audiovisual.",
+      "contextDependencies": [
+        "Revisar referência de pronomes/deixis no início do corte."
+      ],
+      "approval": "proposed",
+      "crop": {
+        "mode": "blurred-background",
+        "reason": "Fallback: foco dinâmico ainda não foi revisado."
+      }
+    }
+  ]
+}
