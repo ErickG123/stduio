@@ -11,3 +11,6 @@ Use for footage originally recorded in portrait orientation. Do not require a ho
 - Validate that source orientation is portrait. Keep the native pipeline and manifest independent from derived Shorts.
 - Select a native hook, review, unboxing, news or narrated-reel preset; use platform safe-area configuration and embedded captions by default.
 - Preserve source framing and speech. Inspect captions, audio and beginning/middle/end frames in the rendered file.
+- Para Reels/Shorts de haul/coleção, adote o padrão do guia de captions: texto branco pesado em tarja escura translúcida, bloco de até duas linhas e fade curto (120 ms); preserve a safe area e não cubra os itens mostrados.
+- Use um título de abertura somente quando fornecido/aprovado. Trate-o com texto branco em negrito, filete vermelho, contraste discreto e fade de cerca de 220 ms por 3–4 s.
+- Reserve por padrão um pós-roll de 3–4 s para CTA de engajamento: seguir `@mangaatlas`, curtir e comentar uma pergunta específica do conteúdo. Mantenha o áudio em silêncio quando não houver fala aprovada e use texto branco/filete vermelho no quadro final escurecido. Links para vídeo longo continuam dependendo de aprovação explícita.

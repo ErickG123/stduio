@@ -12,3 +12,7 @@ Use for caption generation, synchronization, visual styling, SRT/VTT, or caption
 - Keep provider timestamps in milliseconds; validate ordering, duration, punctuation, max two lines, Unicode, contrast and platform safe areas.
 - Use the glossary for exact configured correction only. Flag uncertain spans instead of guessing.
 - Export reviewed JSON, SRT and VTT. Render and inspect the actual caption position in every target aspect ratio.
+- Escolha o modo de entrega pelo formato: 9:16 Reels/Shorts usa captions embutidas; 16:9 YouTube usa o vídeo limpo e SRT/VTT separados para o painel Legendas do Studio. A transcrição `.md` deve acompanhar a entrega horizontal.
+- Para Reels/Shorts de haul ou coleção, siga o padrão em `.agents/references/caption-style-guide.md`: frases estáveis em branco e negrito sobre tarjas pretas translúcidas com padding e cantos suaves quando suportados, até duas linhas e fade de 120 ms. Não usar karaoke por padrão.
+- Se houver título fornecido ou aprovado, aplicar o filete vermelho e fade curto descritos no guia; conferir safe areas e se a caixa não encobre livros, mãos ou capas.
+- Planeje o CTA de engajamento no encerramento dos Reels/Shorts: reserve 3–4 s pós-fala para seguir `@mangaatlas`, curtir e responder uma pergunta ligada ao vídeo. Use quadro final escurecido/card simples com texto branco e filete vermelho. Deixe sem áudio se não houver locução aprovada; chamadas para vídeo longo exigem aprovação explícita.

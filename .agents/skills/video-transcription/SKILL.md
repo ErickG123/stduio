@@ -12,3 +12,4 @@ Use when speech needs transcript or caption timing. Do not use when there is no 
 - Preserve raw output. Write normalized and reviewed transcripts separately, with timestamps and confidence where the provider supplies them.
 - Apply only explicit glossary aliases; do not substitute words based on rough similarity. Flag uncertainty for review.
 - Preserve word timestamps when available. Never fabricate per-word timing from sentence captions.
+- Em projetos horizontais 16:9 para YouTube, entregue uma transcrição legível `.md` e legendas sincronizadas `.srt`/`.vtt` fora do vídeo; a edição não recebe legendas queimadas. Deixe os arquivos prontos para inserção posterior no painel Legendas do YouTube Studio.

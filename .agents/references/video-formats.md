@@ -6,6 +6,12 @@
 - Shorts/Reels/TikTok: 1080×1920, 9:16, H.264/AAC.
 - Não estique mídia. Prefira crop revisado, blurred background ou card editorial se o crop esconder o assunto.
 
+## Entrega de captions por formato
+
+- **Reels/Shorts verticais 9:16:** legendas ficam embutidas no render seguindo `.agents/references/caption-style-guide.md`; usar título de abertura aprovado e CTA final de engajamento conforme o briefing.
+- **YouTube horizontal 16:9:** manter o vídeo editado sem legendas queimadas. Entregar a transcrição revisável em `.md` e captions sincronizadas em `.srt` (e `.vtt` quando útil) como arquivos separados para inserir no painel Legendas do YouTube Studio depois do upload.
+- Conferir sincronização, idioma, acentos, nomes próprios e cues antes de entregar os sidecars. Não afirmar que legendas foram enviadas ou configuradas no Studio quando apenas os arquivos foram preparados.
+
 ## Safe area
 
 Os limites variam por rede, UI, tamanho de tela e modo de publicação. Os presets em `src/features/captions/config/safeAreas.ts` são margens conservadoras e configuráveis, não uma garantia universal. Ative o overlay de depuração e revise cada plataforma.
