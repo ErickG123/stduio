@@ -1,0 +1,42 @@
+# Padrão de thumbnails — Mangá Atlas
+
+Padrão definido a partir da thumbnail aprovada de **Yuri Verde — Review + Curiosidades** e confirmado pela thumbnail de **O Melhor Engenheiro do Mundo** enviada pelo criador. Aplicar às thumbnails horizontais do canal, incluindo hauls, reviews e curiosidades. A referência visual enviada pelo criador tem prioridade sobre versões geradas que desviem da composição.
+
+## Estrutura visual
+
+- Formato 16:9, exportação de produção 1280×720 em JPG e PNG. Preservar um master e os insumos.
+- Foto real do vídeo em destaque à direita; usar o primeiro frame quando ele mostrar bem as obras. Preservar capas, personagens, números, lombadas, editoras e proporções.
+- Fundo preto/carvão com área escura livre à esquerda para a tipografia. Ajustes leves de exposição e contraste são permitidos; evitar redesenhar a arte dos livros.
+- Logo **circular original** no alto à esquerda, sem quadro quadrado. Aplicar o arquivo `public/brand/manga-atlas-logo-circular.png` como asset, sem pedir que a IA recrie a marca.
+- Título principal em caixa alta, com sans-serif pesada e condensada. Usar o título completo aprovado pelo criador; não omitir palavras para encurtar sem autorização. Se necessário, quebrar em três linhas e reduzir o corpo mantendo leitura em miniatura. Primeira linha branca; linhas seguintes amarelas.
+- Filete vermelho curto abaixo do título; texto secundário branco em uma ou duas linhas.
+- Pequenos acentos diagonais vermelhos nos cantos esquerdos, sem acumular molduras ou efeitos.
+- Livros e tipografia devem ter contraste e leitura em uma prévia de cerca de 320×180.
+
+## Hierarquia e limites
+
+Referência em 1280×720:
+
+- Logo: aproximadamente x=37, y=15, tamanho 170×170.
+- Título: bloco à esquerda a partir de aproximadamente x=24, y=200, até 420 px de largura. Ajustar o tamanho para caber, preservando a família visual e evitando sobrepor a obra principal.
+- Filete e texto secundário seguem o fim do bloco de título, que pode ocupar duas ou três linhas; manter respiro. Não transformar o subtítulo em uma tarja amarela com letras vermelhas.
+- Foto ocupa a área restante, com a obra principal reconhecível. Pode adaptar o enquadramento ao número de livros sem trocar a hierarquia visual.
+- Não trocar o enquadramento, redesenhar a logo, alterar a arte das capas ou gerar novamente elementos fiéis quando a composição de referência já estiver disponível. Para correções textuais, preservar o restante da arte e recompor apenas o bloco tipográfico.
+
+## Textos por conteúdo
+
+| Conteúdo | Primeira linha | Segunda linha | Secundário |
+|---|---|---|---|
+| Review e curiosidades do Yuri Verde | YURI | VERDE | REVIEW + / CURIOSIDADES |
+| Haul de novembro e dezembro | MANGÁ | HAUL | NOV + DEZ |
+| O Melhor Engenheiro do Mundo — Review + Curiosidades | O MELHOR / ENGENHEIRO / DO MUNDO | — | REVIEW + / CURIOSIDADES / VOLUME 1 |
+
+Variar o assunto e os livros; manter logo, paleta, tipografia, hierarquia e tratamento de fundo. Não usar uma direção visual diferente para cada vídeo. Não adicionar notas, opiniões, chamadas, rostos ou acontecimentos não fornecidos pelo criador.
+
+## Referências e execução
+
+- Referências visuais aprovadas: thumbnails de **Yuri Verde — Review + Curiosidades**, **Mangá Haul** e **O Melhor Engenheiro do Mundo**, guardadas nos projetos locais do estúdio junto com os mockups. As imagens ficam fora do repositório público; esta especificação registra o padrão que deve ser mantido.
+- Brief reutilizável: `.agents/templates/youtube-thumbnail-brief.md`.
+- Não confiar em texto criado por image_gen para o título final. Montar o texto de forma determinística e conferir cada palavra e acento visualmente. Em image_gen, fornecer a foto real como conteúdo e a thumbnail aprovada como referência **somente de estilo**. Não importar capas, títulos ou informações da referência para outro vídeo.
+- Preferir composição com a foto e a logo originais; quando houver geração, conferir e recompor os assets que precisem permanecer fiéis. Guardar prompt, modo da ferramenta, fontes, versões e QA no projeto.
+- Salvar a imagem final no projeto e na pasta de entrega. Preservar a versão anterior e preparar a substituta localmente; não afirmar que a thumbnail foi trocada no YouTube sem executar essa ação autorizada.

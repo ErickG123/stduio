@@ -10,6 +10,14 @@ export type CaptionPreset = {
   highlight: 'none' | 'red' | 'yellow';
 };
 
+export const COLLECTION_CAPTION_STYLE = {
+  fontSize: 44,
+  fadeMs: 120,
+  background: 'rgba(0,0,0,.74)',
+  padding: '18px 28px',
+  borderRadius: 16,
+} as const;
+
 export const CAPTION_PRESETS: Record<CaptionPresetName, CaptionPreset> = {
   long: { fontSize: 40, maxCharsPerLine: 42, maxLines: 2, bottomOffsetRatio: 0.085, wordCombineMs: 1700, animation: 'none', highlight: 'none' },
   unboxing: { fontSize: 39, maxCharsPerLine: 40, maxLines: 2, bottomOffsetRatio: 0.16, wordCombineMs: 1900, animation: 'fade', highlight: 'red' },

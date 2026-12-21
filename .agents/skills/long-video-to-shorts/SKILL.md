@@ -8,6 +8,8 @@ description: Analyze a supplied long video and propose contextual vertical clips
 Use for cuts derived from a horizontal parent video. Do not use for 9:16 recordings or when no parent/transcript is supplied.
 
 - Read `docs/CLIP_WORKFLOW.md`, `.agents/references/editorial-guidelines.md` and the source project's metadata/transcript/contact sheets.
+- Read `.agents/references/editing-standard.md`: no loose top logo, true-frame centered title/captions/CTA with symmetric margins, compact CTA hierarchy. Use `.agents/templates/release-plan.md` when cuts accompany a parent launch; pre-release CTA announces only approved dates/times, post-release CTA requires publication verification before posting.
+- When the crop reserves an upper header area, keep the full work title and a smaller topic centered throughout speech. Do not fill an empty shot with a cover unrelated to the spoken topic; preserve footage unless a relevant support asset is justified.
 - Inspect speech context and sampled real frames. Heuristic scores are suggestions, never proof that the content is compelling or visually safe.
 - Propose 3–6 non-duplicate candidates when evidence supports them; include source range, hook, rationale, confidence, context dependencies and crop decision.
 - Keep each clip unapproved until editorial approval is recorded in its manifest.

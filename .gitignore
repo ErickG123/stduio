@@ -2,6 +2,8 @@ node_modules/
 out/
 dist/
 .cache/
+*.pyc
+*.progress
 *.log
 .DS_Store
 # Filmagens e áudio pessoais não devem ir para o Git
@@ -9,3 +11,8 @@ public/footage/*
 public/audio/private/*
 !public/footage/.gitkeep
 !public/audio/private/.gitkeep
+
+# Renders and source review snippets stay local; version project manifests and mockups instead.
+/projects/**/renders/*.mp4
+/projects/**/source-review-snippets/*.mp4
+/projects/**/source-review-snippets/*.wav

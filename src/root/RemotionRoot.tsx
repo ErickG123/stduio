@@ -10,6 +10,7 @@ import { project001 } from '../data/project001';
 import { DerivedShort9x16 } from '../features/vertical/components/DerivedShort9x16';
 import { NativeVertical9x16 } from '../features/vertical/components/NativeVertical9x16';
 import { derivedShortDemo, nativeVerticalDemo } from '../features/vertical/data/demoManifests';
+import { derivedFrameDurations } from '../features/vertical/utils/derived-layout.mjs';
 import { MangaCaptionDemo9x16, MangaChapterTransitionDemo, MangaCollectionShowcaseDemo, MangaEditorialCardDemo, MangaTitleCardDemo } from '../compositions/BrandKitDemo';
 
 const UNBOXING_FRAMES=project001.reduce((sum,x)=>sum+x.durationFrames,0);
@@ -26,7 +27,7 @@ export const RemotionRoot: React.FC = () => <>
   </Folder>
   <Folder name="Templates">
     <Composition id="DerivedShort9x16" component={DerivedShort9x16} defaultProps={{manifest:derivedShortDemo}} durationInFrames={450} fps={FPS} width={1080} height={1920}
-      calculateMetadata={({props}) => ({durationInFrames:Math.max(1,Math.ceil(props.manifest.source.durationMs*FPS/1000))})}/>
+      calculateMetadata={({props}) => ({durationInFrames:derivedFrameDurations(props.manifest,FPS).durationInFrames})}/>
     <Composition id="NativeVertical9x16" component={NativeVertical9x16} defaultProps={{manifest:nativeVerticalDemo}} durationInFrames={450} fps={FPS} width={1080} height={1920}
       calculateMetadata={({props}) => ({durationInFrames:Math.max(1,Math.ceil(props.manifest.durationMs*FPS/1000))})}/>
     <Composition id="UnboxingDemo16x9" component={UnboxingDemo} durationInFrames={UNBOXING_FRAMES} fps={FPS} width={1920} height={1080}/>

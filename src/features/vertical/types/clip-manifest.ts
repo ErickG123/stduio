@@ -40,10 +40,23 @@ export type ClipManifest = {
     decisionReason: string;
     keyframes: FocusKeyframe[];
     subjectBox: NormalizedRect | null;
+    contentRect?: [number, number, number, number];
   };
-  captions: { cues: Caption[]; wordTimingsAvailable: boolean; preset: 'long' | 'unboxing' | 'review' | 'news' | 'shorts' };
+  captions: { cues: Caption[]; wordTimingsAvailable: boolean; preset: 'long' | 'unboxing' | 'review' | 'news' | 'shorts'; mode?: 'block' | 'word' };
   platform: Partial<Record<CaptionPlatform, { title: string; description: string; hashtags: string[]; cta: string; parentVideoUrl: string | null }>>;
   approval: ClipApproval;
+  presentation?: {
+    style?: 'collection';
+    openingTitleSeconds?: number;
+    workTitle?: string;
+    persistentHeader?: boolean;
+    postRollSeconds?: number;
+    fullVideoCtaAuthorized?: boolean;
+    fullVideoCtaLabel?: string;
+    ctaQuestion?: string;
+    ctaHandle?: string;
+    coverSupport?: { path: string; startSeconds: number };
+  };
 };
 
 export type VerticalPreset = 'news' | 'recommendation' | 'short-unboxing' | 'novelties' | 'narrated-reel';

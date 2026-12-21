@@ -5,8 +5,11 @@ import { BRAND, FONT, FPS } from '../../../theme/tokens';
 import { MangaAtlasCaptions } from '../../captions/components/MangaAtlasCaptions';
 import { focusAtFrame } from '../utils/crop.mjs';
 import type { ClipManifest } from '../types/clip-manifest';
+import { DerivedCollectionShort9x16 } from './DerivedCollectionShort9x16';
 
-export const DerivedShort9x16: React.FC<{ manifest: ClipManifest; showSafeArea?: boolean }> = ({ manifest, showSafeArea = false }) => {
+export const DerivedShort9x16: React.FC<{ manifest: ClipManifest; showSafeArea?: boolean }> = (props) => props.manifest.presentation?.style === 'collection' ? <DerivedCollectionShort9x16 {...props}/> : <LegacyDerivedShort {...props}/>;
+
+const LegacyDerivedShort: React.FC<{ manifest: ClipManifest; showSafeArea?: boolean }> = ({ manifest, showSafeArea = false }) => {
   const frame = useCurrentFrame();
   const focus = focusAtFrame(manifest.crop.keyframes, frame);
   const { source, crop, editorial, captions } = manifest;
