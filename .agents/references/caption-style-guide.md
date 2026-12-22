@@ -14,5 +14,6 @@
 - Não derive tempo de palavra a partir da duração de uma frase. Sem alinhamento por palavra, use captions por frase.
 - Não cubra rosto, livro ou texto de capa. Quebre em locuções naturais e limite o tamanho conforme preset.
 - Confira acentos e grafia do glossário editorial em `src/features/captions/config/glossary.json`.
+- Revise nomes de personagens citados com pesquisa na internet antes de fechar a transcrição e os sidecars. Priorize fontes oficiais da obra/editora, registre os links e a grafia confirmada nas notas/fontes do projeto e deixe nomes sem confirmação marcados para revisão. Ao padronizar a transcrição do próprio criador, use **Erick**; corrija “Eric” apenas quando a fala se refere a ele.
 - SRT e VTT são exportações revisáveis; a versão embutida deve ser desativada se houver legendas externas para evitar duplicação.
 - Para vídeos horizontais 16:9 destinados ao YouTube, preparar transcrição revisável e captions SRT/VTT externas para o painel Legendas do YouTube Studio. Não queimar essas captions no vídeo editado.

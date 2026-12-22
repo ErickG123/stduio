@@ -12,6 +12,8 @@ Use for caption generation, synchronization, visual styling, SRT/VTT, or caption
 - Reuse `@remotion/captions` APIs already pinned in package.json. Prefer native caption cues for block captions and `createTikTokStyleCaptions()` for verified word-timed tokens.
 - Keep provider timestamps in milliseconds; validate ordering, duration, punctuation, max two lines, Unicode, contrast and platform safe areas.
 - Use the glossary for exact configured correction only. Flag uncertain spans instead of guessing.
+- Na revisão de nomes próprios, pesquise na internet a grafia dos personagens mencionados e confira-a em fontes oficiais da obra/editora antes de atualizar a transcrição e o SRT/VTT. Registre as URLs consultadas no projeto; não invente ou normalize nomes apenas por semelhança fonética. Em caso de dúvida, sinalize para Erick revisar.
+- Quando a fala se referir ao próprio criador, grafar o nome como **Erick** (mesmo que o ASR retorne “Eric”), conforme o glossário. Preserve “Eric” se o contexto indicar outra pessoa.
 - Export reviewed JSON, SRT and VTT. Render and inspect the actual caption position in every target aspect ratio.
 - Escolha o modo de entrega pelo formato: 9:16 Reels/Shorts usa captions embutidas; 16:9 YouTube usa o vídeo limpo e SRT/VTT separados para o painel Legendas do Studio. A transcrição `.md` deve acompanhar a entrega horizontal.
 - Para Reels/Shorts de haul ou coleção, siga o padrão em `.agents/references/caption-style-guide.md`: frases estáveis em branco e negrito sobre tarjas pretas translúcidas com padding e cantos suaves quando suportados, até duas linhas e fade de 120 ms. Não usar karaoke por padrão.
