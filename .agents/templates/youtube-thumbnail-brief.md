@@ -10,6 +10,8 @@
 - Texto secundário branco, até duas linhas:
 - Obra(s) que precisam aparecer e detalhes a preservar:
 - Ajuste de enquadramento necessário:
+- Área preta sólida medida, margem direita e bounds reais de todos os glifos (inclusive `&!`); não usar o degradê como espaço preto:
+- Template editável e, em correção localizada, região que pode mudar / comparação do restante da arte:
 - Saída JPG/PNG 1280×720, master e localização de entrega:
 - Versão anterior preservada:
 - Prompt/ferramenta, se aplicável:

@@ -12,7 +12,12 @@ public/audio/private/*
 !public/footage/.gitkeep
 !public/audio/private/.gitkeep
 
-# Renders and source review snippets stay local; version project manifests and mockups instead.
+# Produções reais, transcrições e artes ficam locais. Demos sintéticas continuam versionadas.
+/projects/MA-20*/
+# Referências fotográficas privadas; os padrões reutilizáveis ficam nos .md/JSON.
+/.agents/references/assets/
+
+# Renders e trechos de revisão não entram no repositório público.
 /projects/**/renders/*.mp4
 /projects/**/source-review-snippets/*.mp4
 /projects/**/source-review-snippets/*.wav

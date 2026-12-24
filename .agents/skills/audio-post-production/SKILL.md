@@ -13,3 +13,5 @@ Use when editing or validating spoken audio, music, noise or transitions. Do not
 - Apply conservative filters and fades only when they solve an audible issue; document every change.
 - Keep licensed music below narration and record its source/license. Never invent or add unlicensed tracks.
 - Validate audio stream, duration, sync, peaks and intelligibility in the rendered MP4.
+- For retakes or dry joins, read the cut section of `.agents/references/edit-review-protocol.md`. Inspect a short contextual window; preserve whole words/lead-ins and remove only the wrong attempt. Choose fades at the measured boundary instead of globally trimming two frames or applying a fixed crossfade to every join. Record overlap in the shared A/V/caption time map.
+- In a visual-only revision, preserve the approved audio and compare encoded packets when stream copy is intended. A matching hash proves unchanged packets, not intelligibility. Record listening separately; do not re-normalize approved audio automatically.

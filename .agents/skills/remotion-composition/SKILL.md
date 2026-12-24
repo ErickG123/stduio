@@ -11,4 +11,6 @@ Use when creating or modifying a Remotion composition, transition, animation, or
 - Keep frame output deterministic. Read variable content from typed props/manifests; never hard-code project-specific copy in reusable components.
 - Apply `.agents/references/editing-standard.md` when building the shared long/Short layouts. Center on the actual frame with symmetric margins, inspect glyph overflow and keep release date/time/CTA wording in project manifests.
 - Register compositions in the Remotion root and check both aspect ratios and safe areas.
+- For long-form overlays/transitions, read `.agents/references/edit-review-protocol.md`. Derive layout from the active event, not from a previous rendered master: central card = moving full-frame camera plus card opacity; lateral card = proportional side layout only during that event; correction-caption-only = full-frame camera. Keep central/lateral states exclusive and do not restart a fade at internal chunk boundaries.
+- Use the bounded resource plan and `.agents/references/media-export-validation.md` for final encoding. Inspect entry/exit samples before rendering the full timeline; typecheck does not validate codec, motion or audio.
 - Run `npm run typecheck`, `npm run list`, relevant tests and a preview render. Inspect representative frames before claiming visual completion.

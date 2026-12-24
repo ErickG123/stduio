@@ -15,3 +15,4 @@ Use when designing or reviewing graphic elements, logo placement, typography, co
 - Keep black, red, white and yellow as the core palette; use magenta selectively for editorial/neon accents.
 - Distinguish Collection Clean from Manga Atlas Dynamic presets while sharing central tokens.
 - Check margins, legibility, cover visibility, text contrast and original proportions in rendered frames.
+- For an approved thumbnail template or text-only correction, use its editable layout and original frame/logo directly. Do not generate a new book/cover to fix typography. Measure complete glyph bounds, including `&!`, against the solid black panel with at least 12 px right padding; the gradient is not usable black space. Inspect 1280×720 and 320×180, and compare pixels outside the changed region when preserving a supplied composition.

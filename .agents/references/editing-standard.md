@@ -2,6 +2,8 @@
 
 Consolidado com decisões de produção do criador. Usar como ponto de partida nos próximos projetos; conteúdo, datas, duração, assets e autorizações pertencem a cada briefing. Masters e revisões visuais que deram origem ao padrão ficam nos projetos locais do estúdio, junto com referências e mockups; esses materiais não fazem parte do repositório público. Novos renders continuam sujeitos à revisão do criador.
 
+Para edição/revisão de longos, aplicar [edit-review-protocol.md](edit-review-protocol.md): timeline ativa, tentativa de fala que sai/continua, lista de inserções por ocorrência, câmera limpa, testes curtos antes do render longo e orçamento de RAM/disco. A exportação segue [media-export-validation.md](media-export-validation.md). Valores específicos de Yotsuba (por exemplo, duração de cards) não são defaults universais.
+
 - **Ordem padrão de produção:** começar pelo vídeo completo horizontal 16:9. Fazer cortes, áudio, artes e captions/sidecars dessa edição e preparar o master para revisão. Só depois de o master horizontal ser aprovado, selecionar e produzir Shorts/Reels derivados dele. Não começar um projeto entregando apenas a versão vertical.
 
 ## Vídeos longos 16:9
@@ -19,6 +21,7 @@ Consolidado com decisões de produção do criador. Usar como ponto de partida n
 - Manter tratamento discreto em preto/carvão, branco e acento vermelho. Evitar molduras grossas, combinação de bordas vermelha/amarela e caixas apertadas que pareçam conter uma imagem vazando.
 - Logos oficiais completos, com símbolo e nome quando fizerem parte do arquivo original. Não substituir a logo do Radiohead só pelo nome. Preservar alpha e proporções; comparar tamanho visual, alinhamento e respiro entre logos, não apenas dimensões dos arquivos.
 - Sincronizar a inserção com a menção real e o tempo de leitura. Usar entradas/saídas suaves; referência atual de 300 ms, ajustável ao trecho. Não deixar artes permanentemente no centro da gravação.
+- Para artes centrais, manter a filmagem em movimento e em tela cheia por trás da imagem durante toda a entrada, permanência e saída. Nunca usar o enquadramento lateral como etapa intermediária do fade: isso causa um flick da barra e uma mudança de escala. Reconstruir a partir da filmagem limpa quando a base já tiver a lateral embutida. Evitar repetir a mesma colagem/capa em menções consecutivas quando a primeira inserção já cumpriu o papel informativo.
 - Mostrar prévias de enquadramentos novos antes de um render longo. Conferir início, meio, fim e entrada/saída de cada inserção no MP4 renderizado.
 - Prints de playlists podem acompanhar a fala correspondente. Links entram na descrição apenas depois de verificação; não extrair ou tocar músicas de streaming sem licença/autorização.
 
@@ -49,3 +52,10 @@ Consolidado com decisões de produção do criador. Usar como ponto de partida n
 - Thumbnails seguem a mesma família visual nos hauls e reviews: `.agents/references/youtube-thumbnails.md`.
 - Registrar origem/licença dos assets, fontes factuais, manifesto, versões, justificativas e QA. Mídias pessoais ficam fora do Git; originais não são alterados. Remover derivados antigos apenas quando autorizado e com alvos exatos.
 - Typecheck, testes aplicáveis, render reproduzível, decode/FFprobe, frames reais, texto e áudio fazem parte da entrega. Deixar limitações de escuta ou aprovação pendentes de forma explícita. Preparar arquivo/descrição/plano não equivale a publicar ou agendar.
+
+## Consumo de memória
+
+- A RAM do computador do criador é um limite rígido. Verificar memória disponível antes de render/análise pesada e monitorar durante a execução; limitar threads, sozinho, não garante consumo baixo.
+- Não rodar tarefas de mídia em paralelo. Em composições complexas, renderizar segmentos curtos sequencialmente, com até 1 thread de filtro e 1 thread de codec por padrão. Fazer teste representativo na resolução final para medir RAM; baixa resolução serve apenas como prévia de layout. Uma normalização linear sem ramificações pode manter um encoder contínuo, monitorado, conforme o protocolo.
+- Evitar grafos que decodificam a mesma fonte em várias ramificações simultâneas, buffers grandes e concatenação em memória. Usar intermediários em disco e limpar intermediários obsoletos após validação.
+- Parar o processo se a memória disponível cair abaixo de 25% ou se o sistema começar a travar. Não repetir a mesma configuração; reduzir segmentos e decodificações simultâneas antes de retomar. Renders pesados precisam de acompanhamento contínuo.

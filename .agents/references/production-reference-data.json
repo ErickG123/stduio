@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Dados de referência para próximas edições; não substituem o briefing, o manifesto ou os tokens executáveis do projeto.",
+  "documents": {
+    "editing": ".agents/references/edit-review-protocol.md",
+    "exportValidation": ".agents/references/media-export-validation.md",
+    "thumbnail": ".agents/references/youtube-thumbnails.md",
+    "revisionPlan": ".agents/templates/revision-plan.md"
+  },
+  "resourceStartingPoint": {
+    "heavyMediaJobsAtOnce": 1,
+    "filterThreads": 1,
+    "codecThreads": 1,
+    "minimumSystemFreeRAMPercent": 25,
+    "initialProcessBudgetMiB": 1024,
+    "measureAtFinalResolution": true,
+    "diskPlanIncludes": ["output", "simultaneous intermediates", "assembly and faststart copies", "operating margin"]
+  },
+  "overlayReference": {
+    "centralBackground": "continuous clean full-frame camera",
+    "centralAnimation": "card opacity only; no intermediate lateral layout",
+    "startingFadeMs": 300,
+    "cardRoundedCornerExamplePxAt1080p": 24,
+    "duration": "Per occurrence: narration, reading time and creator's current decision. No global fixed card duration.",
+    "lateral": "Proportionally reduced moving camera only while the lateral art is present",
+    "captionOnly": "Full-frame camera; no lateral rail"
+  },
+  "thumbnailTemplateExample": {
+    "canvas": [1280, 720],
+    "preview": [320, 180],
+    "originalLogoAsset": "public/brand/manga-atlas-logo-circular.png",
+    "logoExampleXYSize": [29, 15, 150, 150],
+    "solidBlackRightX": 400,
+    "gradientEndX": 460,
+    "textLeftX": 29,
+    "textRightX": 386,
+    "maximumMeasuredGlyphWidth": 357,
+    "minimumSolidBlackRightPadding": 12,
+    "titleTopY": 205,
+    "redRuleXYXY": [29, 408, 386, 420],
+    "secondaryWhiteTextTopYs": [450, 501],
+    "footerTopY": 587,
+    "colors": {
+      "black": "#030405",
+      "white": "#FAFAFA",
+      "yellow": "#FFE100",
+      "red": "#E60024"
+    },
+    "fontExample": "Impact system font; fit the complete title including punctuation to the measured solid panel",
+    "exports": ["JPEG RGB", "PNG RGB"],
+    "photograph": "Use the actual supplied frame without redrawing the cover or logo"
+  }
+}

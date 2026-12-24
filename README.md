@@ -93,3 +93,9 @@ Se você já tem um monorepo Mangá Atlas Studio, não misture duas instalaçõe
 ## Limites da validação
 
 Typecheck, listagem, Studio e renders só são considerados validados após execução e inspeção local. Consulte `VALIDACAO.md` e o checklist de cada projeto.
+
+## Padrões e referências de produção
+
+O fluxo reutilizável de edição e revisão está em [edit-review-protocol.md](.agents/references/edit-review-protocol.md), com [plano de revisão](.agents/templates/revision-plan.md), [validação técnica de exportação](.agents/references/media-export-validation.md) e [dados genéricos de referência](.agents/references/production-reference-data.json). As skills em `.agents/skills/` apontam para esses procedimentos.
+
+Projetos reais com IDs `MA-20…`, transcrições, mídias e referências fotográficas permanecem locais e ignorados pelo Git. O repositório público mantém código reutilizável, skills, documentação, dados genéricos e demos sintéticas; não inclui os arquivos pessoais de produção.

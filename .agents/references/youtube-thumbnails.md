@@ -19,6 +19,7 @@ Referência em 1280×720:
 
 - Logo: aproximadamente x=37, y=15, tamanho 170×170.
 - Título: bloco à esquerda a partir de aproximadamente x=24, y=200, até 420 px de largura. Ajustar o tamanho para caber, preservando a família visual e evitando sobrepor a obra principal.
+- Medir os glifos completos, incluindo pontuação como `&!`, contra a área preta sólida real, mantendo pelo menos 12 px de respiro antes do degradê/fotografia. A largura nominal do bloco não autoriza o texto a invadir o degradê. Reduzir o corpo quando necessário; conferir também a prévia 320×180.
 - Filete e texto secundário seguem o fim do bloco de título, que pode ocupar duas ou três linhas; manter respiro. Não transformar o subtítulo em uma tarja amarela com letras vermelhas.
 - Foto ocupa a área restante, com a obra principal reconhecível. Pode adaptar o enquadramento ao número de livros sem trocar a hierarquia visual.
 - Não trocar o enquadramento, redesenhar a logo, alterar a arte das capas ou gerar novamente elementos fiéis quando a composição de referência já estiver disponível. Para correções textuais, preservar o restante da arte e recompor apenas o bloco tipográfico.
@@ -34,6 +35,9 @@ Referência em 1280×720:
 Variar o assunto e os livros; manter logo, paleta, tipografia, hierarquia e tratamento de fundo. Não usar uma direção visual diferente para cada vídeo. Não adicionar notas, opiniões, chamadas, rostos ou acontecimentos não fornecidos pelo criador.
 
 ## Referências e execução
+
+- Dados genéricos de composição, margens e recursos: [production-reference-data.json](production-reference-data.json). São coordenadas de referência para adaptar ao título real; o JSON não altera os tokens executáveis automaticamente.
+- Fotos de estilo em `.agents/references/assets/` e projetos de produção são referências locais, fora do Git público. Não presumir que existam num clone novo; os dados genéricos e este guia registram a composição reutilizável.
 
 - Referências visuais aprovadas: thumbnails de **Yuri Verde — Review + Curiosidades**, **Mangá Haul** e **O Melhor Engenheiro do Mundo**, guardadas nos projetos locais do estúdio junto com os mockups. As imagens ficam fora do repositório público; esta especificação registra o padrão que deve ser mantido.
 - Brief reutilizável: `.agents/templates/youtube-thumbnail-brief.md`.

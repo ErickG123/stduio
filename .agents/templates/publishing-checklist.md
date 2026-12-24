@@ -1,6 +1,10 @@
 # Publicação — <clip-id>
 
 - [ ] Arquivo reproduzível, metadados e captions conferidos.
+- [ ] Exportação técnica conferida em todo o arquivo (perfil/cor/FPS/cadência/decode); teste no player real identificado como realizado ou pendente, sem presumir equivalência com FFmpeg.
+- [ ] Entradas/saídas dos cards revisadas em movimento; sem flick lateral, zoom indevido, preto ou fundo congelado. Lista ativa de inserções e últimas correções do criador conferidas.
+- [ ] Thumbnail de entrega é a versão atual; capa/logo originais, título/pontuação completos dentro do preto sólido, conferida em 320×180.
+- [ ] Longo 16:9: enviar SRT revisado ao painel Legendas, conferir idioma/sincronização e salvar; não confundir arquivo preparado com upload realizado.
 - [ ] Título/descrição/hashtags revisados (máx. 5).
 - [ ] URL do pai verificada antes de incluí-la.
 - [ ] YouTube: configurar vídeo relacionado no Studio quando disponível.
