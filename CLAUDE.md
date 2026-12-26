@@ -23,3 +23,4 @@
 - `AGENTS.md` e as skills em `.agents/skills/` têm prioridade sobre as skills do plugin `remotion`. Em caso de divergência, siga as do projeto.
 - Use o plugin como apoio para código Remotion: animação, Studio e documentação.
 - Mantenha as regras do projeto para transcrição, legendas, manifestos e render.
+- A mesma prioridade vale para a skill `motion-design` (LottieFiles) em `.claude/skills/`: siga antes `.agents/references/motion-review.md`. Avaliação de outras ferramentas: `docs/architecture/external-tools.md`.

@@ -107,6 +107,10 @@ class Logic(unittest.TestCase):
         found = analyze.find_retakes(words('só que infelizmente a empresa só que infelizmente a loja fechou'))
         self.assertEqual([x['firstAttempt'] for x in found], ['só que infelizmente a empresa'])
 
+    def test_slow_stretches_join_short_gestures_and_report_silence(self):
+        found = analyze.slow_stretches([(0, 10), (12, 25), (40, 50), (60, 75)], [(8, 13), (24, 41)])
+        self.assertEqual(found, [{'start': 0, 'end': 25, 'silence': 6}])
+
     def test_reframe_follows_the_book_and_ignores_quick_gestures(self):
         import numpy as np
         rng = np.random.default_rng(1)

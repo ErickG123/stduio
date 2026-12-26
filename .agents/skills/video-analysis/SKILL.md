@@ -13,4 +13,5 @@ Use antes de montar cortes de um vídeo longo. A análise só propõe; quem deci
 - “Um”, “é”, “aí” e “tipo” fazem parte do português: nunca corte por lista de vícios de linguagem.
 - Silêncio pode ser intencional: folhear, mostrar capa, lombada ou acabamento. Compare com a imagem antes de cortar.
 - O ASR pode juntar repetições. Quando Erick apontar uma retomada ausente, siga `.agents/references/edit-review-protocol.md`.
+- Trechos longos com imagem parada pedem avaliação, não corte: veja “Trechos lentos” em `.agents/references/motion-review.md`.
 - Mudanças visuais e trechos parados são amostras de um quadro por segundo; servem para achar o ponto, não para definir o frame do corte.

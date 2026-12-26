@@ -14,6 +14,7 @@ import long
 SILENCE = 'silencedetect=noise=-35dB:d=0.7'
 PAUSE_SECONDS = 1.3
 PAUSE_BREATH = .25
+SLOW_SECONDS = 20
 SAMPLE = (160, 90)
 
 
@@ -82,6 +83,18 @@ def visual_events(frames):
     return scenes, still
 
 
+def slow_stretches(still, silences, gap=2):
+    """Junta trechos parados separados por um gesto curto e informa quanto deles é silêncio."""
+    merged = []
+    for start, end in still:
+        if merged and start - merged[-1][1] <= gap:
+            merged[-1][1] = end
+        else:
+            merged.append([start, end])
+    return [{'start': a, 'end': b, 'silence': round(sum(max(0, min(b, y) - max(a, x)) for x, y in silences), 1)}
+            for a, b in merged if b - a >= SLOW_SECONDS]
+
+
 def main():
     c.utf8_output()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -99,13 +112,14 @@ def main():
     frames = visual_samples(video.runner, video.source, raw)
     scenes, still = visual_events(frames)
     raw.unlink()
+    slow = slow_stretches(still, silences)
     transcript = video.root / args.transcript
     retakes = find_retakes(c.tokenize(c.read_json(transcript))) if transcript.exists() else None
     cuts = pause_cuts(silences, duration)
     loudness = c.measure_loudness(video.runner, video.source)
     c.write_json(folder / 'proposed-cuts.json', {'status': 'proposto; copiar para edit.json somente após revisão', 'cuts': cuts})
     c.write_json(folder / 'analysis.json', {'source': str(video.source), 'loudness': loudness, 'silences': silences,
-                                            'sceneChangesSeconds': scenes, 'stillRanges': still, 'retakes': retakes,
+                                            'sceneChangesSeconds': scenes, 'stillRanges': still, 'slowStretches': slow, 'retakes': retakes,
                                             'resources': c.resources(video.runner)})
     clock = lambda s: c.stamp(s * 1000, '.')  # noqa: E731
     lines = [f'# Análise — {args.project}', '', f'Volume: {loudness["integratedLufs"]} LUFS, pico {loudness["truePeakDbtp"]} dBTP.',
@@ -116,6 +130,9 @@ def main():
                [f'- {clock(x["sourceIn"])}–{clock(x["sourceOut"])}: sai “{x["firstAttempt"]}”; continua “{x["continuation"]}”' for x in retakes]
                or ['Nenhuma encontrada. O ASR pode juntar repetições; conferir também de ouvido.']),
              '', '## Mudanças visuais', '', ', '.join(clock(s) for s in scenes) or 'Nenhuma.',
+             '', f'## Imagem quase parada por {SLOW_SECONDS} s ou mais (avaliar apoio visual)', '',
+             *([f'- {clock(x["start"])}–{clock(x["end"])}: {x["end"] - x["start"]} s, {x["silence"]} s sem fala' for x in slow]
+               or ['Nenhum.']),
              '', '## Trechos parados (possíveis capas em destaque)', '',
              *[f'- {clock(a)}–{clock(b)}' for a, b in still], '',
              'Sinais automáticos. Nenhum corte foi aplicado; conferir fala e imagem antes de aprovar.', '']
