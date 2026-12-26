@@ -176,6 +176,22 @@ def apply_corrections(words, corrections):
     return words
 
 
+def keep_pause_words(words, cuts, bounds):
+    """O ASR pode situar uma palavra falada dentro do silêncio vizinho. Em corte marcado com
+    "pause": true nenhuma fala sai, então a palavra vai para a borda mantida mais próxima."""
+    result = []
+    for word in words:
+        middle = (word['start'] + word['end']) / 2
+        cut = next((x for x in cuts if x.get('pause') and x['sourceIn'] <= middle < x['sourceOut']), None)
+        if cut:
+            a, b = cut['sourceIn'], cut['sourceOut']
+            after = any(abs(a - start) < .05 for start, _ in bounds) or (
+                middle - a > b - middle and not any(abs(b - end) < .05 for _, end in bounds))
+            word = {**word, **({'start': b + .01, 'end': b + .02} if after else {'start': a - .02, 'end': a - .01})}
+        result.append(word)
+    return result
+
+
 # --- Legendas --------------------------------------------------------------
 
 def stamp(ms, separator=','):

@@ -48,7 +48,7 @@ Para edição/revisão de longos, aplicar [edit-review-protocol.md](edit-review-
 ## Áudio, entrega e identidade
 
 - Medir fonte e render, conferir clipping, silêncio, inteligibilidade e sync; fazer escuta quando disponível. Melhorar volume sem comprimir excessivamente a voz. Denoise só quando necessário e após avaliação.
-- Referência do master v3 aprovado: alvo de -18 LUFS e -1,5 dBTP; resultado -18,05 LUFS e -1,72 dBTP. São dados deste caso, não um filtro obrigatório para todas as gravações. Shorts extraídos de um master tratado preservam esse áudio e são medidos novamente; não normalizar duas vezes automaticamente.
+- Referência do master v3 aprovado: alvo de -18 LUFS e -1,5 dBTP; resultado -18,05 LUFS e -1,72 dBTP. São dados deste caso, não um filtro obrigatório para todas as gravações. Shorts extraídos de um master tratado preservam esse áudio e são medidos novamente; não normalizar duas vezes automaticamente. Em `shorts.json`, `audio.targetLufs` só age quando a diferença passa de 1 LU e usa ganho fixo, sem compressão.
 - Thumbnails seguem a mesma família visual nos hauls e reviews: `.agents/references/youtube-thumbnails.md`.
 - Registrar origem/licença dos assets, fontes factuais, manifesto, versões, justificativas e QA. Mídias pessoais ficam fora do Git; originais não são alterados. Remover derivados antigos apenas quando autorizado e com alvos exatos.
 - Typecheck, testes aplicáveis, render reproduzível, decode/FFprobe, frames reais, texto e áudio fazem parte da entrega. Deixar limitações de escuta ou aprovação pendentes de forma explícita. Preparar arquivo/descrição/plano não equivale a publicar ou agendar.

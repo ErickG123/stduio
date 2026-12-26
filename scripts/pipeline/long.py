@@ -148,44 +148,50 @@ def rail_plate(paths, label, target):
 
 
 def center_plate(paths, _label, target):
-    from PIL import Image, ImageChops, ImageDraw, ImageFilter
+    from PIL import Image
     with Image.open(paths[0]) as source:
         ratio = source.width / source.height
-    art = load_art(paths[0], *((980, 980) if ratio < 1.3 else (1540, 900)))
+    framed_art(paths[0], (980, 980) if ratio < 1.3 else (1540, 900), (W, H), H // 2).save(target)
+
+
+def framed_art(path, box, canvas, center_y):
+    """Arte inteira com cantos suaves e sombra, centralizada em um quadro transparente."""
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter
+    art = load_art(path, *box)
     mask = Image.new('L', art.size, 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, art.width - 1, art.height - 1), radius=24, fill=255)
     mask = ImageChops.multiply(art.getchannel('A'), mask)
     art.putalpha(mask)
-    plate = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    x, y = (W - art.width) // 2, (H - art.height) // 2
-    shadow = Image.new('L', (W, H), 0)
+    plate = Image.new('RGBA', canvas, (0, 0, 0, 0))
+    x, y = (canvas[0] - art.width) // 2, center_y - (art.height + 1) // 2
+    shadow = Image.new('L', canvas, 0)
     shadow.paste(mask, (x, y + 8))
     plate.putalpha(shadow.filter(ImageFilter.GaussianBlur(18)).point(lambda v: int(v * .75)))
     plate.alpha_composite(art, (x, y))
-    plate.save(target)
+    return plate
 
 
-def full_plate(paths, _label, target):
+def full_plate(paths, _label, target, size=(W, H)):
     """Card pronto com transparência, como os gerados por npm run cards."""
     from PIL import Image
     with Image.open(paths[0]) as source:
-        require(source.size == (W, H), f'{paths[0].name}: o layout full exige PNG de {W}x{H}.')
+        require(source.size == size, f'{paths[0].name}: o layout full exige PNG de {size[0]}x{size[1]}.')
         source.convert('RGBA').save(target)
 
 
 PLATES = {'rail': rail_plate, 'center': center_plate, 'full': full_plate}
 
 
-def note_plate(text, target):
+def note_plate(text, target, canvas=(W, H), size=54, widest=W - 192, center_y=860):
     from PIL import Image, ImageDraw
-    plate = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    plate = Image.new('RGBA', canvas, (0, 0, 0, 0))
     draw = ImageDraw.Draw(plate)
-    left, top, right, bottom = draw.multiline_textbbox((0, 0), text, font=font(54), align='center')
+    left, top, right, bottom = draw.multiline_textbbox((0, 0), text, font=font(size), align='center')
     width, height = right - left + 64, bottom - top + 42
-    require(width <= W - 192, f'Correção larga demais: "{text}". Quebre em duas linhas.')
-    x, y = (W - width) // 2, 860 - height // 2
+    require(width <= widest, f'Correção larga demais: "{text}". Quebre em duas linhas.')
+    x, y = (canvas[0] - width) // 2, center_y - height // 2
     draw.rounded_rectangle((x, y, x + width, y + height), radius=18, fill=(0, 0, 0, 185))
-    draw.multiline_text((x + 32 - left, y + 21 - top), text, font=font(54), fill=c.WHITE, align='center')
+    draw.multiline_text((x + 32 - left, y + 21 - top), text, font=font(size), fill=c.WHITE, align='center')
     plate.save(target)
 
 
@@ -235,7 +241,7 @@ def segment_graph(segment, timeline):
 def map_words(words, timeline):
     """Leva as palavras mantidas para a saída. Palavra cortada pela metade fica no lado que a contém."""
     result = []
-    for word in words:
+    for word in c.keep_pause_words(words, timeline.manifest['cuts'], [(0, timeline.end)]):
         middle = (word['start'] + word['end']) / 2
         if timeline.removed(middle) or middle >= timeline.end:
             continue

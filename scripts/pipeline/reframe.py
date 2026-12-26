@@ -13,30 +13,34 @@ DEADBAND = 60
 MOVE_SECONDS = .8
 
 
-def validate(keyframes, duration, label):
+def validate(keyframes, label):
     c.require(isinstance(keyframes, list) and keyframes, f'{label}: crop.keyframes precisa de ao menos um ponto.')
     previous = -1
     for point in keyframes:
         c.require(c.is_time(point.get('t')) and c.is_time(point.get('x')) and point['x'] <= MAX_X,
-                  f'{label}: crop.keyframes usa t em segundos e x entre 0 e {MAX_X}.')
-        c.require(point['t'] > previous and point['t'] <= duration, f'{label}: crop.keyframes fora de ordem ou do corte.')
+                  f'{label}: crop.keyframes usa t em segundos do master e x entre 0 e {MAX_X}.')
+        c.require(point['t'] > previous, f'{label}: crop.keyframes fora de ordem.')
         previous = point['t']
-    c.require(keyframes[0]['t'] == 0, f'{label}: o primeiro ponto de crop.keyframes precisa ter t=0.')
 
 
 def position(keyframes, t):
+    if t < keyframes[0]['t']:
+        return keyframes[0]['x']
     for a, b in zip(keyframes, keyframes[1:]):
         if t < b['t']:
             return a['x'] + (b['x'] - a['x']) * (t - a['t']) / (b['t'] - a['t'])
     return keyframes[-1]['x']
 
 
-def expression(keyframes):
-    """Expressão do filtro crop do FFmpeg, com movimento linear entre os pontos."""
+def expression(keyframes, start=0):
+    """Expressão do filtro crop para um trecho que começa em start, com movimento linear entre os pontos."""
+    keyframes = [{'t': k['t'] - start, 'x': k['x']} for k in keyframes]
     result = f'{keyframes[-1]["x"]}'
     for a, b in reversed(list(zip(keyframes, keyframes[1:]))):
         slope = (b['x'] - a['x']) / (b['t'] - a['t'])
-        result = f'if(lt(t\\,{b["t"]:.3f})\\,{a["x"]}+{slope:.4f}*(t-{a["t"]:.3f})\\,{result})'
+        result = f'if(lt(t\\,{b["t"]:.3f})\\,{a["x"]}+{slope:.4f}*(t-({a["t"]:.3f}))\\,{result})'
+    if len(keyframes) > 1:
+        result = f'if(lt(t\\,{keyframes[0]["t"]:.3f})\\,{keyframes[0]["x"]}\\,{result})'
     return result
 
 

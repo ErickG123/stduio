@@ -11,15 +11,14 @@ import sys
 import common as c
 import long
 
-SILENCE = 'silencedetect=noise=-35dB:d=0.7'
 PAUSE_SECONDS = 1.3
 PAUSE_BREATH = .25
 SLOW_SECONDS = 20
 SAMPLE = (160, 90)
 
 
-def find_silences(runner, wav, duration):
-    _, log = c.run(runner, ['ffmpeg', '-hide_banner', '-nostdin', '-threads', '1', '-i', wav, '-af', SILENCE,
+def find_silences(runner, wav, duration, shortest=.7):
+    _, log = c.run(runner, ['ffmpeg', '-hide_banner', '-nostdin', '-threads', '1', '-i', wav, '-af', f'silencedetect=noise=-35dB:d={shortest}',
                             '-f', 'null', '-'], 'silêncios')
     text = log.read_text(encoding='utf-8', errors='replace')
     starts = [max(0.0, float(v)) for v in re.findall(r'silence_start: (-?[\d.]+)', text)]
@@ -27,15 +26,15 @@ def find_silences(runner, wav, duration):
     return list(zip(starts, ends + [duration] * (len(starts) - len(ends))))
 
 
-def pause_cuts(silences, duration):
+def pause_cuts(silences, duration, longest=PAUSE_SECONDS, breath=PAUSE_BREATH):
     """Encurta pausas longas mantendo respiro; início e fim preservam a primeira e a última palavra."""
     cuts = []
     for start, end in silences:
-        a = 0.0 if start < .05 else start + PAUSE_BREATH
-        b = duration if end > duration - .05 else end - PAUSE_BREATH
-        if end - start >= PAUSE_SECONDS and b - a > .2:
+        a = 0.0 if start < .05 else start + breath
+        b = duration if end > duration - .05 else end - breath
+        if end - start >= longest and b - a > .2:
             cuts.append({'id': f'pausa-{len(cuts) + 1:02}', 'sourceIn': round(a, 3), 'sourceOut': round(b, 3),
-                         'reason': f'Pausa de {end - start:.2f} s sem fala detectada; revisar', 'audioFadeMs': 0})
+                         'reason': f'Pausa de {end - start:.2f} s sem fala detectada; revisar', 'pause': True, 'audioFadeMs': 0})
     return cuts
 
 

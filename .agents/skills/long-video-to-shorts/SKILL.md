@@ -17,5 +17,8 @@ Use for cuts derived from a horizontal parent video. Do not use for 9:16 recordi
 - Em Shorts derivados de haul/coleção, reuse o padrão salvo em `.agents/references/caption-style-guide.md`: bloco branco e pesado sobre tarja escura translúcida, até duas linhas, fade de 120 ms e enquadramento seguro para capas/lombadas.
 - Título e filete vermelho só entram quando houver texto fornecido/aprovado; não copie CTA ou palavras da referência visual.
 - Feche Shorts com 3–4 s de CTA de engajamento para seguir `@mangaatlas`, curtir e responder uma pergunta ligada ao trecho. Use quadro final escurecido, texto branco e filete vermelho; locução apenas quando aprovada. Não inclua ligação ao vídeo completo sem aprovação explícita.
-- Shorts novos usam `projects/<id>/shorts.json` e `npm run shorts -- <id> check|transcribe|reframe|prepare|preview|render|qa [--clip <clip>]`. `npm run shorts:suggest` lista candidatos a partir da legenda do master. O render exige `approval: "approved"`, registrado somente depois da aprovação de Erick.
+- Shorts novos usam `projects/<id>/shorts.json` e `npm run shorts -- <id> check|transcribe|pauses|reframe|prepare|preview|render|qa [--clip <clip>]`. `npm run shorts:suggest` lista candidatos a partir da legenda do master. O render exige `approval: "approved"`, registrado somente depois da aprovação de Erick.
+- Dê aos Shorts o mesmo tratamento dos longos: pausas e retomadas em `cuts`, momentos ligados em `parts`, capa citada em `insertions`, volume em `audio`. Detalhes em `docs/architecture/pipeline.md`.
+- Junte momentos só quando tratam do mesmo assunto e a fala continua fiel ao que Erick quis dizer. Ouça cada emenda.
+- Comece pela frase mais forte do trecho. Não use a intro do canal em Shorts.
 - Não revele em Short o primeiro lugar de um ranking nem um spoiler sem aprovação.

@@ -2,7 +2,14 @@
   "schemaVersion": 1,
   "workTitle": "Nome completo da obra",
   "source": "MA-ID-DO-LONGO/nome-do-master-v1.mp4",
-  "release": { "date": "00/00", "time": null },
+  "audio": {
+    "targetLufs": -18,
+    "truePeakDbtp": -1.5
+  },
+  "release": {
+    "date": "00/00",
+    "time": null
+  },
   "clips": [
     {
       "id": "01-teaser",
@@ -13,8 +20,62 @@
       "phase": "before",
       "question": "Pergunta ligada\nao trecho?",
       "title": "Obra | Tema #Shorts",
-      "description": "Descrição revisada.",
-      "corrections": [{ "match": "palavra errada", "replace": "Palavra certa", "from": 0, "to": 5 }],
+      "description": "Descrição do YouTube, revisada.",
+      "reels": "Legenda própria do Reels.",
+      "tiktok": "Legenda própria do TikTok.",
+      "cuts": [
+        {
+          "id": "pausa-01",
+          "sourceIn": 22.1,
+          "sourceOut": 22.9,
+          "reason": "Pausa sem fala",
+          "pause": true
+        }
+      ],
+      "insertions": [
+        {
+          "id": "capa",
+          "layout": "center",
+          "assets": [
+            "capa-obra.jpg"
+          ],
+          "sourceIn": 25,
+          "sourceOut": 29,
+          "fadeSeconds": 0.3,
+          "reason": "Fala cita a capa"
+        }
+      ],
+      "notes": [],
+      "corrections": [
+        {
+          "match": "palavra errada",
+          "replace": "Palavra certa",
+          "from": 15,
+          "to": 20
+        }
+      ],
+      "approval": "proposed"
+    },
+    {
+      "id": "02-dois-momentos",
+      "slug": "obra-dois-momentos-short-v1",
+      "parts": [
+        {
+          "sourceIn": 120,
+          "sourceOut": 131.5
+        },
+        {
+          "sourceIn": 64,
+          "sourceOut": 78
+        }
+      ],
+      "topic": "Tema que liga os dois momentos",
+      "phase": "after",
+      "question": "Pergunta ligada\nao trecho?",
+      "title": "Obra | Outro tema #Shorts",
+      "description": "Outra descrição do YouTube.",
+      "reels": "Outra legenda do Reels.",
+      "tiktok": "Outra legenda do TikTok.",
       "approval": "proposed"
     }
   ]

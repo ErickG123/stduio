@@ -43,9 +43,22 @@ No YouTube Studio, em Editor > Tela final, use os últimos 15 s: um elemento de 
 Copie `.agents/templates/shorts.example.json` para `projects/<id>/shorts.json`.
 
 1. `npm run shorts:suggest -- --project <id> --captions <legenda do master.srt>` lista candidatos.
-2. `npm run shorts -- <id> transcribe`, `prepare` e `preview` geram texto, legendas e prévia.
-3. `reframe` propõe um recorte 4:3, opcional: `"crop": { "keyframes": [{ "t": 0, "x": 240 }] }`.
+2. `npm run shorts -- <id> transcribe`, `pauses` e `preview` geram texto, propostas de corte, legendas e prévia.
+3. `reframe` propõe um recorte 4:3, opcional: `"crop": { "keyframes": [{ "t": 15.7, "x": 240 }] }`.
 4. Depois da aprovação de Erick, `approval` passa a `approved` e o corte segue para `render` e `qa`.
+
+Os Shorts recebem o mesmo tratamento dos longos, adaptado para 9:16. Todos os tempos, inclusive os de `crop` e `corrections`, são segundos do master.
+
+| Recurso | Como usar |
+|---|---|
+| Tirar pausas | `pauses` propõe trechos; copie os aprovados para `cuts`, com `reason`. Mantenha `"pause": true` quando nenhuma fala sai |
+| Juntar momentos | troque `sourceIn`/`sourceOut` por `parts`, na ordem em que devem aparecer |
+| Artes e cards | `insertions` com `layout` `center` (capa sobre a câmera) ou `full` (card de `cards.json` com `"format": "vertical"`) |
+| Correção na tela | `notes`, como no longo |
+| Volume | `audio.targetLufs` aplica um ganho fixo, limitado pelo pico, só se a diferença passar de 1 LU |
+| Textos | `title` e `description` são do YouTube; `reels` e `tiktok` têm textos próprios. Saem em `clips/<id>/publishing.md` |
+
+A lateral dos longos não existe em 9:16. Os Shorts não usam a intro nem a tela final do canal: começam direto no assunto e terminam no encerramento de 4 s. A prévia renderiza os trechos em qualidade final, e o render os reaproveita.
 
 Todos aceitam `--clip <id>`. Os comandos `shorts:from-video`, `shorts:approve`, `shorts:render` e `vertical:*` continuam disponíveis para o fluxo anterior em Remotion e para vertical nativo.
 

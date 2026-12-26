@@ -35,9 +35,23 @@ EDIT = {
 SHORTS = {
     'schemaVersion': 1, 'workTitle': 'Yotsuba&!', 'source': 'origem.mp4', 'release': {'date': '30/12', 'time': '12h'},
     'clips': [{'id': 'teaser', 'slug': 'teaser-v1', 'sourceIn': 1, 'sourceOut': 4, 'topic': 'Tema', 'phase': 'before',
-               'question': 'Pergunta?', 'title': 'Título', 'description': 'Texto', 'approval': 'approved',
+               'question': 'Pergunta?', 'title': 'Título', 'description': 'Texto', 'reels': 'Texto Reels', 'tiktok': 'Texto TikTok', 'approval': 'approved',
                'corrections': [{'match': 'mundu', 'replace': 'mundo'}]}],
 }
+
+
+def joined_short():
+    """Dois momentos fora de ordem, uma pausa removida, uma arte que atravessa a emenda e uma correção."""
+    manifest = copy.deepcopy(SHORTS)
+    manifest['audio'] = {'targetLufs': -18, 'truePeakDbtp': -1.5}
+    clip = manifest['clips'][0]
+    del clip['sourceIn'], clip['sourceOut']
+    clip.update(
+        id='juntos', slug='juntos-v1', parts=[{'sourceIn': 8, 'sourceOut': 10}, {'sourceIn': 1, 'sourceOut': 5}],
+        cuts=[{'id': 'pausa', 'sourceIn': 2.5, 'sourceOut': 3.5, 'reason': 'pausa'}],
+        insertions=[{'id': 'capa', 'layout': 'center', 'assets': ['capa.png'], 'sourceIn': 2, 'sourceOut': 4.2, 'reason': 'menção'}],
+        notes=[{'id': 'ano', 'text': '2025*', 'sourceIn': 8.5, 'sourceOut': 9.5}])
+    return manifest
 
 
 def word(text, start, end):
@@ -75,7 +89,28 @@ class Logic(unittest.TestCase):
         broken(lambda m: m['insertions'][1].update(sourceOut=8.4))
         broken(lambda m: m.update(output='../fora'))
         broken(lambda m: m.pop('release'), SHORTS, shorts.validate)
-        broken(lambda m: m['clips'][0].update(approval='sim'), SHORTS, shorts.validate)
+        for change in ({'approval': 'sim'}, {'tiktok': 'Texto'}, {'reels': 'x' * 2201}, {'reels': '#a #b #c #d #e #f'},
+                       {'parts': [{'sourceIn': 1, 'sourceOut': 2}]}, {'sourceOut': 200}):
+            broken(lambda m: m['clips'][0].update(change), SHORTS, shorts.validate)
+        joined = joined_short()
+        broken(lambda m: m['clips'][0]['insertions'][0].update(layout='rail'), joined, shorts.validate)
+        broken(lambda m: m['clips'][0]['insertions'][0].update(sourceOut=5.5), joined, shorts.validate)
+        broken(lambda m: m['clips'][0]['cuts'][0].pop('reason'), joined, shorts.validate)
+        broken(lambda m: m['clips'][0]['cuts'][0].update(sourceIn=1, sourceOut=5), joined, shorts.validate)
+        broken(lambda m: m['clips'][0]['parts'][1].update(sourceOut=8.5), joined, shorts.validate)
+
+    def test_short_joins_moments_and_captions_stop_at_the_join(self):
+        clip = shorts.validate(joined_short())['clips'][0]
+        timeline = shorts.Timeline(clip)
+        self.assertEqual([(x['in'], x['out'], x['begin']) for x in timeline.ranges], [(8, 10, 0), (1, 2.5, 2), (3.5, 5, 3.5)])
+        self.assertAlmostEqual(timeline.duration, 5)
+        self.assertEqual(timeline.span(clip['insertions'][0]), (3, 4.2))
+        words = [{'text': t, 'start': a, 'end': b} for t, a, b in (
+            ('depois', 1.2, 1.8), ('sai', 2.8, 3.2), ('volta', 3.6, 4.2), ('antes', 8.2, 9), ('fim', 9.2, 9.9))]
+        cues = shorts.clip_captions(words, timeline, shorts.caption_font())
+        self.assertEqual(' '.join(q['text'] for q in cues).split(), ['antes', 'fim', 'depois', 'volta'])
+        self.assertTrue(all(q['endMs'] <= 2000 or q['startMs'] >= 2000 for q in cues))
+        self.assertEqual(shorts.split_words([{'text': 'partida', 'start': 2.2, 'end': 2.9}], timeline), ['"partida" em 2.50 s'])
 
     def test_corrections_are_exact_and_can_be_limited_in_time(self):
         words = [{'start': i, 'end': i + .5, 'text': t} for i, t in enumerate(['Oi,', 'eric', 'viu', 'a', 'fazenda,', 'erica'])]
@@ -97,6 +132,15 @@ class Logic(unittest.TestCase):
         mapped = long.map_words(words, timeline)
         self.assertEqual([w['text'] for w in mapped], ['fica', 'ar-condicionado'])
         self.assertAlmostEqual(mapped[1]['start'], 4.2)
+
+    def test_words_misplaced_inside_a_pause_are_not_lost(self):
+        manifest = copy.deepcopy(EDIT)
+        manifest['cuts'] = [{'id': 'inicio', 'sourceIn': 0, 'sourceOut': 1, 'reason': 'pausa', 'pause': True},
+                            {'id': 'meio', 'sourceIn': 4, 'sourceOut': 5, 'reason': 'pausa', 'pause': True}]
+        timeline = long.Timeline(long.validate(manifest))
+        words = [{'text': t, 'start': a, 'end': b} for t, a, b in (('oi', .1, .4), ('outra', 3.5, 3.9), ('por', 4.1, 4.3), ('conta', 5.1, 5.6))]
+        cues = long.group_words(long.map_words(words, timeline))
+        self.assertEqual(' '.join(q['text'] for q in cues).split(), ['oi', 'outra', 'por', 'conta'])
 
     def test_pauses_keep_breath_and_portuguese_articles_are_not_fillers(self):
         cuts = analyze.pause_cuts([(0, 4), (10, 10.9), (20, 23), (58, 60)], 60)
@@ -120,12 +164,13 @@ class Logic(unittest.TestCase):
         points = reframe.suggest(frames)
         self.assertLess(points[0]['x'], 60)
         self.assertGreater(points[-1]['x'], 420)
-        reframe.validate(points, 20, 'teste')
+        reframe.validate(points, 'teste')
         frames[20:] = frames[0]
         frames[10] = frames[10][:, ::-1]
         self.assertEqual(len(reframe.suggest(frames)), 1)
         self.assertEqual(reframe.suggest(np.zeros((6, 108, 192), np.uint8)), [{'t': 0, 'x': 240}])
         self.assertEqual(reframe.position([{'t': 0, 'x': 0}, {'t': 2, 'x': 100}], 1), 50)
+        self.assertEqual(reframe.position([{'t': 60, 'x': 80}, {'t': 62, 'x': 100}], 5), 80)
 
     def test_cards_are_transparent_and_keep_long_titles_inside(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -139,6 +184,12 @@ class Logic(unittest.TestCase):
                 self.assertEqual((image.size, image.getpixel((0, 0))[3]), ((1920, 1080), 0))
                 left, top, right, bottom = image.getbbox()
                 self.assertTrue(left >= 90 and right <= 1830 and top >= 20 and bottom <= 1060)
+                # Nos Shorts, o card não encosta no cabeçalho nem nas legendas.
+                image = cards.compose({**card, 'format': 'vertical'}, Path(folder))
+                self.assertEqual(image.size, (1080, 1920))
+                left, top, right, bottom = image.getbbox()
+                self.assertTrue(left >= 149 and right <= 932 and top >= 514 and bottom <= 1337, image.getbbox())
+        self.assertEqual((cards.VERTICAL_BOX, cards.VERTICAL_CENTER), (shorts.ART_BOX, shorts.ART_CENTER_Y))
         for broken in ({'id': 'a', 'type': 'ranking', 'item': {'title': 'x'}}, {'id': '../a', 'type': 'comparison'},
                        {'id': 'a', 'type': 'recap', 'heading': 'Top', 'items': [{'title': 'x'}] * 6}):
             with self.assertRaises(c.ManifestError):
@@ -279,15 +330,15 @@ class Media(unittest.TestCase):
 
     def test_short_render_and_qa(self):
         root = self.project('MA-TESTE-SHORT', 'shorts.json', SHORTS)
-        c.write_json(root / 'source/teaser.asr.json',
-                     [{'words': [word(' Descobrir', .1, .8), word(' o', .8, .9), word(' mundu', .9, 1.6), word(' assim.', 1.7, 2.6)]}])
+        c.write_json(root / 'source/teaser.asr.json', {'parts': [[1, 4]], 'segments': [
+            {'words': [word(' Descobrir', 1.1, 1.8), word(' o', 1.8, 1.9), word(' mundu', 1.9, 2.6), word(' assim.', 2.7, 3.6)]}]})
         short = shorts.Shorts('MA-TESTE-SHORT')
         clip = short.manifest['clips'][0]
         clip['approval'] = 'proposed'
         with self.assertRaises(c.ManifestError):
             short.render(clip)
         short.reframe(clip)
-        clip['crop'] = {'keyframes': [{'t': 0, 'x': 0}, {'t': 2, 'x': 480}]}
+        clip['crop'] = {'keyframes': [{'t': 1, 'x': 0}, {'t': 3, 'x': 480}]}
         clip['approval'] = 'approved'
         short.render(clip)
         try:
@@ -302,6 +353,33 @@ class Media(unittest.TestCase):
         self.assertIn('mundo', (short.delivery / 'teaser-v1.srt').read_text(encoding='utf-8'))
         with self.assertRaises(c.ManifestError):
             short.render(clip)
+
+    def test_short_with_joined_moments_art_and_volume(self):
+        from PIL import Image
+        root = self.project('MA-TESTE-JUNTOS', 'shorts.json', joined_short())
+        Image.new('RGB', (600, 900), (230, 200, 20)).save(root / 'assets/capa.png')
+        c.write_json(root / 'source/juntos.asr.json', {'parts': [[8, 10], [1, 5]], 'segments': [
+            {'words': [word(' Primeiro.', 8.2, 9.5), word(' Depois', 1.2, 2), word(' disso.', 3.8, 4.8)]}]})
+        short = shorts.Shorts('MA-TESTE-JUNTOS')
+        clip = short.manifest['clips'][0]
+        short.pauses(clip)
+        short.preview(clip)
+        before = {p.name: p.stat().st_mtime_ns for p in short.work(clip).glob('seg-*.mp4')}
+        self.assertEqual(len(before), 3)
+        short.render(clip)
+        short.qa(clip)
+        output = short.output(clip)
+        camera = self.pixel(self.source, 1, 960, 540)
+        art = (230, 200, 20)
+        # A arte entra em 3,0 s e sai em 4,2 s; a emenda em 3,5 s não a interrompe.
+        for t, expected in ((1, camera), (2.8, camera), (3.4, art), (3.47, art), (3.53, art), (3.8, art), (4.4, camera)):
+            self.assertTrue(self.close(self.pixel(output, t, 540, 925), expected, 20), t)
+        self.assertTrue(self.close(self.pixel(output, 3.6, 20, 925), camera))
+        for start, mapped in ((8.5, .5), (1.5, 2.5), (4, 4)):
+            self.assertLess(abs(self.audio_lag(output, start, mapped)), 3, start)
+        report = c.read_json(root / 'clips/juntos/qa/audio.json')
+        self.assertAlmostEqual(report['loudness']['integratedLufs'], -18, delta=.7)
+        self.assertIn('## TikTok\n\nTexto TikTok', (root / 'clips/juntos/publishing.md').read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':
