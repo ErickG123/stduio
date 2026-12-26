@@ -19,6 +19,8 @@ W, H = 1920, 1080
 RAIL = {'x': 416, 'panel': 392, 'y': 117}
 CAPTION_FADE = .12
 LAYOUTS = ('rail', 'center', 'full')
+# Peças fixas do canal (npm run brand), ligadas por "intro": true e "endScreen": true em edit.json.
+BRAND_PIECES = {'intro': 'intro.mp4', 'endScreen': 'tela-final.mp4'}
 
 
 def snap(seconds):
@@ -61,6 +63,8 @@ def validate(manifest):
         require(-24 <= audio['targetLufs'] <= -13 and -6 <= audio.get('truePeakDbtp', -1.5) <= -1,
                 'audio: use targetLufs entre -24 e -13 e truePeakDbtp entre -6 e -1.')
         require(not audio.get('gainDb'), 'audio: use targetLufs ou gainDb, não os dois.')
+    for key in BRAND_PIECES:
+        require(isinstance(manifest.setdefault(key, False), bool), f'{key} deve ser true ou false.')
     timeline = Timeline(manifest)
     for item in inserts:
         length = timeline.out(item['sourceOut']) - timeline.out(item['sourceIn'])
@@ -284,6 +288,45 @@ class Long:
         self.output = self.delivery / f'{self.name}.mp4'
         self.runner = c.make_runner(self.root / 'qa/logs')
 
+    def brand_piece(self, key):
+        if not self.manifest[key]:
+            return None
+        path = c.media_root() / '_marca' / BRAND_PIECES[key]
+        require(path.is_file(), f'{key}: peça do canal não encontrada: {path}. Rode npm run brand.')
+        return path
+
+    def brand_seconds(self, key):
+        path = self.brand_piece(key)
+        if not path:
+            return 0.0
+        out, _ = self.runner.run(['ffprobe', '-v', 'error', '-threads', '1', '-select_streams', 'v:0', '-show_entries',
+                                  'stream=duration', '-of', 'json', str(path)], f'duração {key}')
+        return snap(float(c.read_json(out)['streams'][0]['duration']))
+
+    def brand_video(self, key):
+        """Recodifica a peça com o mesmo preset dos trechos, para juntar por cópia."""
+        source, seconds = self.brand_piece(key), self.brand_seconds(key)
+        stat = source.stat()
+        content = [str(source), stat.st_size, stat.st_mtime_ns, c.H264, c.COLOR]
+        target = self.work / f'brand-{hashlib.sha256(json.dumps(content).encode()).hexdigest()[:20]}.mp4'
+        if not target.exists():
+            partial = target.with_name(target.stem + '.partial.mp4')
+            # O Remotion entrega faixa completa e matriz BT.601; converter, não só rotular, evita cor alterada.
+            graph = (f'[0:v]setpts=PTS-STARTPTS,fps={c.FPS},scale={W}:{H}:flags=lanczos:out_color_matrix=bt709:out_range=tv,'
+                     f'format=yuv420p,{c.COLOR}[v]')
+            c.run(self.runner, c.FFMPEG + ['-i', source, '-filter_complex', graph, '-map', '[v]', '-an',
+                                           '-frames:v', round(seconds * c.FPS), *c.H264, partial], f'vídeo {key}')
+            os.replace(partial, target)
+        return target
+
+    def brand_audio(self, key):
+        seconds = self.brand_seconds(key)
+        part = self.work / f'audio-{key}.wav'
+        filters = f'aresample=48000,asetpts=PTS-STARTPTS,apad=whole_dur={seconds:.6f},atrim=duration={seconds:.6f}'
+        c.run(self.runner, c.FFMPEG + ['-i', self.brand_piece(key), '-map', '0:a:0', '-vn', '-af', filters,
+                                       '-c:a', 'pcm_s16le', '-ar', '48000', '-ac', '2', part], f'áudio {key}')
+        return part
+
     def assets(self, event):
         paths = [self.root / 'assets' / a for a in event['assets']]
         for path in paths:
@@ -347,6 +390,8 @@ class Long:
         words = c.apply_corrections(c.tokenize(c.read_json(path)),
                                     c.glossary_corrections() + self.manifest.get('corrections', []))
         cues = group_words(map_words(words, self.timeline))
+        offset = round(self.brand_seconds('intro') * 1000)
+        cues = [{**q, 'startMs': q['startMs'] + offset, 'endMs': q['endMs'] + offset} for q in cues]
         self.delivery.mkdir(parents=True, exist_ok=True)
         c.write_sidecars(self.delivery / self.name, cues)
         lines = [f'**[{c.stamp(x["startMs"], ".")}]** {x["text"].replace(chr(10), " ")}' for x in cues]
@@ -381,7 +426,7 @@ class Long:
         c.contact_sheet(images, folder / 'contact-sheet.jpg', columns=5)
         print(f'Prévia: {folder / "contact-sheet.jpg"}')
 
-    def render_audio(self, segments):
+    def render_audio(self, segments, before=(), after=()):
         cuts = {x['sourceIn']: x for x in self.manifest['cuts']} | {-x['sourceOut']: x for x in self.manifest['cuts']}
         gain = self.manifest.get('audio', {}).get('gainDb', 0)
         parts = []
@@ -403,6 +448,7 @@ class Long:
                                            '-map', '0:a:0', '-vn', '-af', ','.join(filters), '-c:a', 'pcm_s16le',
                                            '-ar', '48000', '-ac', '2', part], f'áudio {i + 1}/{len(segments)}')
             parts.append(part)
+        parts = [*before, *parts, *after]
         c.write_concat(self.work / 'audio.txt', parts)
         target = self.work / 'audio.wav'
         c.run(self.runner, c.FFMPEG + ['-f', 'concat', '-safe', '0', '-i', self.work / 'audio.txt', '-c', 'copy',
@@ -430,38 +476,52 @@ class Long:
         segments = self.timeline.segments()
         # Pior caso do preset (30 Mb/s): trechos novos + junção + entrega.
         pending = sum(s['frames'] for s in segments if not self.segment_path(s).exists()) / c.FPS
-        c.require_free_disk(self.delivery, (pending + 2 * self.timeline.duration) * 30e6 / 8 / 1024 ** 3 + 2)
+        intro, ending = self.brand_seconds('intro'), self.brand_seconds('endScreen')
+        total = intro + self.timeline.duration + ending
+        require(not ending or total >= 25, 'O YouTube só aceita tela final em vídeos de pelo menos 25 segundos.')
+        c.require_free_disk(self.delivery, (pending + intro + ending + 2 * total) * 30e6 / 8 / 1024 ** 3 + 2)
         videos = [self.render_segment(s, f'vídeo {i}/{len(segments)}') for i, s in enumerate(segments, 1)]
+        before = [k for k in ('intro',) if self.manifest[k]]
+        after = [k for k in ('endScreen',) if self.manifest[k]]
+        videos = [*map(self.brand_video, before), *videos, *map(self.brand_video, after)]
         joined, final = self.work / 'joined.mp4', self.work / 'final.mp4'
         c.join_videos(self.runner, videos, self.work / 'video.txt', joined)
-        audio, parts = self.render_audio(segments)
+        audio, parts = self.render_audio(segments, [*map(self.brand_audio, before)], [*map(self.brand_audio, after)])
         c.run(self.runner, c.FFMPEG + ['-i', joined, '-i', audio, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy',
                                        '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', final], 'entrega')
         os.replace(final, self.output)
         for path in [joined, audio, *parts]:
             path.unlink()
         c.write_json(self.root / 'qa' / f'{self.name}-render.json', {
-            'output': str(self.output), 'durationSeconds': self.timeline.duration, 'resources': c.resources(self.runner),
+            'output': str(self.output), 'durationSeconds': total, 'introSeconds': intro, 'endScreenSeconds': ending,
+            'resources': c.resources(self.runner),
             'segments': [{'sourceIn': s['sourceIn'], 'sourceOut': s['sourceOut'],
-                          'outputIn': self.timeline.out(s['sourceIn']), 'event': s['event'] and s['event']['id'],
+                          'outputIn': intro + self.timeline.out(s['sourceIn']), 'event': s['event'] and s['event']['id'],
                           'notes': [n['id'] for n in s['notes']]} for s in segments]})
-        print(f'ENTREGUE {self.output} ({self.timeline.duration:.2f} s)')
+        print(f'ENTREGUE {self.output} ({total:.2f} s)')
 
     def qa(self):
         require(self.output.exists(), 'Renderize antes da validação.')
         folder = self.root / 'qa' / self.name
         folder.mkdir(parents=True, exist_ok=True)
         c.export_qa(self.runner, self.output, folder / 'export.json')
-        times = {.5: 'início', self.timeline.duration - .5: 'fim'}
+        intro, ending = self.brand_seconds('intro'), self.brand_seconds('endScreen')
+        body_end = intro + self.timeline.duration
+        total = body_end + ending
+        times = {.5: 'início', total - .5: 'fim'}
+        if intro:
+            times |= {intro - .05: 'intro', intro + .05: 'intro'}
+        if ending:
+            times |= {body_end - .05: 'tela final', body_end + 1: 'tela final'}
         for event in self.manifest['insertions'] + self.manifest['notes']:
-            a, b = self.timeline.out(event['sourceIn']), self.timeline.out(event['sourceOut'])
+            a, b = (intro + self.timeline.out(event[k]) for k in ('sourceIn', 'sourceOut'))
             times |= {a - .05: event['id'], a + .15: event['id'], (a + b) / 2: event['id'],
                       b - .15: event['id'], b + .05: event['id']}
         for cut in self.manifest['cuts']:
-            t = self.timeline.out(cut['sourceIn'])
+            t = intro + self.timeline.out(cut['sourceIn'])
             times |= {t - .05: f'corte {cut["id"]}', t + .05: f'corte {cut["id"]}'}
         images = []
-        for i, t in enumerate(t for t in sorted(times) if 0 <= t < self.timeline.duration):
+        for i, t in enumerate(t for t in sorted(times) if 0 <= t < total):
             path = folder / f'frame-{i:03}.jpg'
             self.frame(self.output, t, path)
             images.append((path, f'{times[t]} {t:.2f} s'))
@@ -491,7 +551,8 @@ def main():
     args = parser.parse_args()
     video = Long(args.project)
     if args.step == 'check':
-        print(f'edit.json válido: {len(video.timeline.segments())} trechos, {video.timeline.duration:.2f} s de saída')
+        extras = ''.join(f' + {name}' for key, name in (('intro', 'intro'), ('endScreen', 'tela final')) if video.manifest[key])
+        print(f'edit.json válido: {len(video.timeline.segments())} trechos, {video.timeline.duration:.2f} s de saída{extras}')
         return
     if args.step != 'plates':
         require(video.source.is_file(), f'Gravação não encontrada: {video.source}')

@@ -14,6 +14,7 @@
     "shorts": "python -B scripts/pipeline/shorts.py",
     "shorts:suggest": "node scripts/clips/suggest.mjs",
     "cards": "python -B scripts/cards.py",
+    "brand": "python -B scripts/brand.py",
     "thumbnail": "python -B scripts/thumbnail.py",
     "shorts:from-video": "node scripts/shorts/from-video.mjs",
     "shorts:approve": "node scripts/clips/approve.mjs",

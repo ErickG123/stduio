@@ -5,6 +5,8 @@
   "output": "Obra_Review",
   "version": 1,
   "audio": { "gainDb": 0 },
+  "intro": true,
+  "endScreen": true,
   "cuts": [
     { "id": "silencio-inicial", "sourceIn": 0, "sourceOut": 4.5, "reason": "Silêncio antes da primeira fala", "audioFadeMs": 0 }
   ],

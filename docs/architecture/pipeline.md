@@ -28,6 +28,16 @@ Todos os tempos de `edit.json` são da gravação original. Para revisar, aument
 
 `layout` aceita `rail` (capa ao lado), `center` (imagem sobre a câmera) e `full` (PNG transparente de 1920x1080). Em `audio`, use `gainDb` ou `targetLufs`, nunca os dois.
 
+## Intro e tela final
+
+`npm run brand` gera `<mediaRoot>/_marca/intro.mp4` (5 s) e `tela-final.mp4` (15 s). Só é preciso repetir quando o desenho mudar (`src/compositions/ChannelIntro.tsx` e `ChannelEndScreen.tsx`). A logo dessas peças é a versão em vetor de `src/components/MangaAtlasLogo.tsx`.
+
+A intro mostra capas e artes oficiais, guardadas fora do Git em `<mediaRoot>/_marca/capas/` com a origem em `fontes.json`. São obras de terceiros: há risco de reivindicação de direitos no YouTube. A música é de 魔王魂 e fica em `public/audio/private/`, com a licença em `intro-musica.md`; o arquivo não pode ser redistribuído.
+
+Em `edit.json`, `"intro": true` coloca a intro antes do conteúdo e `"endScreen": true` acrescenta a tela final depois dele. As legendas já saem deslocadas pela intro. Os tempos de `edit.json` continuam sendo os da gravação original.
+
+No YouTube Studio, em Editor > Tela final, use os últimos 15 s: um elemento de vídeo sobre cada quadro e o elemento de inscrição sobre o logo circular. O YouTube exige vídeo de pelo menos 25 s e não mostra a tela final em vídeos marcados como conteúdo para crianças.
+
 ## Shorts
 
 Copie `.agents/templates/shorts.example.json` para `projects/<id>/shorts.json`.

@@ -253,6 +253,26 @@ class Media(unittest.TestCase):
         self.assertEqual(len(list(second.work.glob('seg-*.mp4'))), 6)
         self.assertTrue(video.output.exists() and second.output.exists() and self.source.exists())
 
+    def test_long_render_adds_intro_and_end_screen(self):
+        from PIL import Image
+        brand = self.media / '_marca'
+        brand.mkdir(exist_ok=True)
+        for name, color, seconds in (('intro.mp4', 'red', 2), ('tela-final.mp4', 'green', 15)):
+            subprocess.run([*c.FFMPEG, '-f', 'lavfi', '-i', f'color=c={color}:s=1920x1080:r=30', '-f', 'lavfi', '-i',
+                            'sine=r=48000', '-t', str(seconds), '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt',
+                            'yuv420p', '-c:a', 'aac', '-ac', '2', str(brand / name)], check=True)
+        root = self.project('MA-TESTE-MARCA', 'edit.json', {**EDIT, 'intro': True, 'endScreen': True})
+        Image.new('RGB', (600, 900), (230, 200, 20)).save(root / 'assets/capa.png')
+        video = long.Long('MA-TESTE-MARCA')
+        video.render()
+        video.qa()
+        camera = self.pixel(self.source, 1, 10, 540)
+        self.assertTrue(self.close(self.pixel(video.output, 3, 10, 540), camera))
+        self.assertGreater(self.pixel(video.output, 1, 10, 540)[0], 200)
+        self.assertGreater(self.pixel(video.output, 20, 10, 540)[1], 90)
+        self.assertAlmostEqual(c.read_json(root / 'qa/teste-v1-render.json')['durationSeconds'], 28, places=2)
+        self.assertLess(abs(self.audio_lag(video.output, 1, 3)), 25)
+
     def test_short_render_and_qa(self):
         root = self.project('MA-TESTE-SHORT', 'shorts.json', SHORTS)
         c.write_json(root / 'source/teaser.asr.json',

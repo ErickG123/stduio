@@ -5,6 +5,9 @@ import { EndScreen } from '../compositions/EndScreen';
 import { LowerThird } from '../compositions/LowerThird';
 import { UnboxingDemo } from '../compositions/UnboxingDemo';
 import { ShortDemo } from '../compositions/ShortDemo';
+import { CHANNEL_INTRO_FRAMES, ChannelIntro } from '../compositions/ChannelIntro';
+import { CHANNEL_END_SCREEN_FRAMES, ChannelEndScreen } from '../compositions/ChannelEndScreen';
+import { MangaAtlasLogo } from '../components/MangaAtlasLogo';
 import { FPS } from '../theme/tokens';
 import { project001 } from '../data/project001';
 import { DerivedShort9x16 } from '../features/vertical/components/DerivedShort9x16';
@@ -14,8 +17,12 @@ import { derivedFrameDurations } from '../features/vertical/utils/derived-layout
 import { MangaCaptionDemo9x16, MangaChapterTransitionDemo, MangaCollectionShowcaseDemo, MangaEditorialCardDemo, MangaTitleCardDemo } from '../compositions/BrandKitDemo';
 
 const UNBOXING_FRAMES=project001.reduce((sum,x)=>sum+x.durationFrames,0);
+const LogoStill: React.FC = () => <MangaAtlasLogo size={2400}/>;
 export const RemotionRoot: React.FC = () => <>
   <Folder name="Identidade">
+    <Composition id="ChannelLogo" component={LogoStill} durationInFrames={1} fps={FPS} width={2400} height={2400}/>
+    <Composition id="ChannelIntro16x9" component={ChannelIntro} defaultProps={{covers:[] as string[]}} durationInFrames={CHANNEL_INTRO_FRAMES} fps={FPS} width={1920} height={1080}/>
+    <Composition id="ChannelEndScreen16x9" component={ChannelEndScreen} defaultProps={{covers:[] as string[]}} durationInFrames={CHANNEL_END_SCREEN_FRAMES} fps={FPS} width={1920} height={1080}/>
     <Composition id="IntroMain16x9" component={Intro} durationInFrames={108} fps={FPS} width={1920} height={1080}/>
     <Composition id="IntroMain9x16" component={Intro} defaultProps={{vertical:true}} durationInFrames={108} fps={FPS} width={1080} height={1920}/>
     <Composition id="IntroMain16x9Clean" component={Intro} defaultProps={{artDirection:'clean'}} durationInFrames={108} fps={FPS} width={1920} height={1080}/>
