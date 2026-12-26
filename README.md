@@ -39,6 +39,22 @@ npm run render:short-demo
 
 A pasta `out/` é gerada durante a exportação. O template de unboxing também tem composição vertical `UnboxingDemo9x16`.
 
+## Editar vídeos reais
+
+Os vídeos longos, Shorts e cards usam comandos únicos, descritos em [docs/architecture/pipeline.md](docs/architecture/pipeline.md):
+
+```powershell
+npm run long -- MA-ID check
+npm run analyze -- MA-ID
+npm run cards -- MA-ID
+npm run thumbnail -- MA-ID
+npm run shorts -- MA-ID preview
+```
+
+O uso de Opus e Sonnet por etapa está em [docs/architecture/model-usage.md](docs/architecture/model-usage.md).
+
+Requer Python 3.12 com Pillow, NumPy e faster-whisper, além do FFmpeg no PATH.
+
 ## Organização de arquivos
 
 ```

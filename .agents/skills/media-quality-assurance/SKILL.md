@@ -17,3 +17,4 @@ Use before marking a production stage complete. Do not infer audiovisual quality
 - Check caption timing, spelling, safe areas and collisions with covers/subjects.
 - Write exact commands, results, failures and approvals to project QA/status. Leave blocked checks pending.
 - For H.264 delivery, inspect SPS profile/pixel format across all segments and transitions, not only initial stream metadata. Reject mixed Baseline/High/High 4:4:4 streams even if FFmpeg decodes them. Encode with uniform profile/level and explicit yuv420p after the last filter; preserve low-memory monitored processing. Record whether actual Windows-player playback was verified.
+- `npm run long -- <id> qa` e `npm run shorts -- <id> qa` chamam o `check-export.py`, medem o volume e geram a folha de quadros. `npm run test:pipeline` testa os fluxos com vídeo sintético. Se a RAM livre estiver abaixo de 25%, os testes de render são pulados: registre como não executados.

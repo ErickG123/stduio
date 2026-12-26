@@ -1,5 +1,7 @@
 # Workflow: derivados e verticais nativos
 
+> Shorts novos derivados de um master usam [o fluxo único](architecture/pipeline.md) (`npm run shorts`). Este documento descreve o fluxo anterior em Remotion e o vertical gravado nativamente.
+
 ## Estado e limites
 
 Este workflow gera candidatos a partir de transcrição e sinais objetivos de FFmpeg. A pontuação é heurística, não compreensão semântica/visual automática. Um candidato só é editorialmente aproveitável depois de conferir texto, áudio e frames reais. Sem modelo local configurado, importe SRT/VTT/JSON; nenhuma API remota é chamada.

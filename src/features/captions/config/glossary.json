@@ -12,5 +12,13 @@
   { "canonical": "Panini", "aliases": ["panini"] },
   { "canonical": "Devir", "aliases": ["devir"] },
   { "canonical": "Taverna do Rei", "aliases": ["taverna do rei"] },
-  { "canonical": "MPEG", "aliases": ["m p e g"] }
+  { "canonical": "MPEG", "aliases": ["m p e g"] },
+  { "canonical": "JBC", "aliases": ["j b c"] },
+  { "canonical": "NewPOP", "aliases": ["new pop"] },
+  { "canonical": "Pipoca & Nanquim", "aliases": ["pipoca e nanquim"] },
+  { "canonical": "Hirayasumi", "aliases": ["hira yasumi"] },
+  { "canonical": "Kagurabachi", "aliases": ["kagura bachi"] },
+  { "canonical": "Yotsubato!", "aliases": ["yotsubato", "yotsubatô"] },
+  { "canonical": "Shin Zero", "aliases": ["shin zero"] },
+  { "canonical": "Frieren", "aliases": ["frieren"] }
 ]

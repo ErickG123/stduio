@@ -14,6 +14,10 @@
 - Renderize sequencialmente e valide os arquivos exportados.
 - Não faça commit ou push sem autorização.
 
+## Modelos
+
+- Siga `docs/architecture/model-usage.md`: Sonnet executa; Opus planeja e resolve o que for difícil.
+
 ## Plugin oficial do Remotion
 
 - `AGENTS.md` e as skills em `.agents/skills/` têm prioridade sobre as skills do plugin `remotion`. Em caso de divergência, siga as do projeto.

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "source": "MA-ID/source-original.mp4",
+  "sourceDuration": 600,
+  "output": "Obra_Review",
+  "version": 1,
+  "audio": { "gainDb": 0 },
+  "cuts": [
+    { "id": "silencio-inicial", "sourceIn": 0, "sourceOut": 4.5, "reason": "Silêncio antes da primeira fala", "audioFadeMs": 0 }
+  ],
+  "insertions": [
+    { "id": "capa-volume-1", "layout": "rail", "assets": ["volume-1.jpg"], "label": "VOLUME 1", "sourceIn": 60, "sourceOut": 68, "fadeSeconds": 0.3, "reason": "Fala apresenta o volume 1" },
+    { "id": "colagem-colecao", "layout": "center", "assets": ["colecao.png"], "sourceIn": 120, "sourceOut": 128, "fadeSeconds": 0.3, "reason": "Fala mostra a coleção completa" }
+  ],
+  "notes": [
+    { "id": "ano-correto", "text": "2025*", "sourceIn": 200, "sourceOut": 201.5 }
+  ],
+  "corrections": [{ "match": "palavra errada", "replace": "Palavra certa" }]
+}

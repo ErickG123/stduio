@@ -39,4 +39,4 @@ Não declare uma entrega audiovisual concluída sem typecheck, testes aplicávei
 
 ## Skills
 
-Use as skills em `.agents/skills/` conforme a tarefa: composição Remotion, edição, transcrição, captions, Shorts derivados, produção vertical nativa, áudio, identidade, QA e publicação. Consulte `.agents/references/` e `.agents/templates/` explicitamente quando indicados pela skill.
+Use as skills em `.agents/skills/` conforme a tarefa: entrada de gravações, análise, edição, unboxing e coleção, review e ranking, imagens de apoio, cards, composição Remotion, transcrição, captions, Shorts derivados, reenquadramento, produção vertical nativa, áudio, identidade, thumbnails, QA e publicação. Os comandos únicos estão em `docs/architecture/pipeline.md` e os formatos do canal em `.agents/references/content-blueprints.md`. Consulte `.agents/references/` e `.agents/templates/` explicitamente quando indicados pela skill.

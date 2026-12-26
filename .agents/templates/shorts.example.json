@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "workTitle": "Nome completo da obra",
+  "source": "MA-ID-DO-LONGO/nome-do-master-v1.mp4",
+  "release": { "date": "00/00", "time": null },
+  "clips": [
+    {
+      "id": "01-teaser",
+      "slug": "obra-tema-short-v1",
+      "sourceIn": 15.7,
+      "sourceOut": 39.9,
+      "topic": "Tema curto do corte",
+      "phase": "before",
+      "question": "Pergunta ligada\nao trecho?",
+      "title": "Obra | Tema #Shorts",
+      "description": "Descrição revisada.",
+      "corrections": [{ "match": "palavra errada", "replace": "Palavra certa", "from": 0, "to": 5 }],
+      "approval": "proposed"
+    }
+  ]
+}

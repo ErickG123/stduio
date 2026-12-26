@@ -8,7 +8,7 @@ description: Produce reusable Portuguese transcripts with timestamps using a con
 Use when speech needs transcript or caption timing. Do not use when there is no speech, no audio, or when the user asks only for visual analysis.
 
 - Read `.agents/references/editorial-guidelines.md` and `.agents/references/caption-style-guide.md`.
-- Prefer local `whisper-cli` with `MA_WHISPER_MODEL`; never call a paid API unless the user configured and authorized it.
+- Use the local faster-whisper flow (`small`, int8, CPU, Portuguese) through `npm run long -- <id> transcribe` or `npm run shorts -- <id> transcribe`. Never run it during a render. `whisper-cli` with `MA_WHISPER_MODEL` remains only in the older `shorts:from-video` importer. The Remotion plugin's GPU Whisper is not used here. Never call a paid API unless the user configured and authorized it.
 - Preserve raw output. Write normalized and reviewed transcripts separately, with timestamps and confidence where the provider supplies them.
 - Apply only explicit glossary aliases; do not substitute words based on rough similarity. Flag uncertainty for review.
 - Antes de fechar a transcrição revisada e as legendas, identifique nomes próprios de personagens citados e pesquise a grafia oficial da obra na internet. Priorize páginas oficiais da editora, da obra ou do titular; registre links e formas confirmadas nas notas/fontes do projeto. Se fontes confiáveis divergirem ou não confirmarem o nome, mantenha o trecho sinalizado e peça revisão em vez de adivinhar.
