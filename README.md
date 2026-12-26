@@ -9,7 +9,7 @@ Não contém gravações reais, áudio narrado ou músicas. Os dois prints do In
 
 ## Requisitos
 
-- Node.js 20+ (preferencialmente LTS)
+- Node.js 22+ (preferencialmente LTS)
 - Windows 11 / PowerShell (ou qualquer plataforma com Node)
 - espaço em disco para renders e vídeos originais
 

@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { renderComposition } from '../lib/guarded-render.mjs';
 
 const args = process.argv.slice(2);
 const value = (name) => { const index = args.indexOf(`--${name}`); return index < 0 ? null : args[index + 1]; };
@@ -16,7 +16,5 @@ const propsPath = resolve('out', project, 'render-props', 'native-vertical.json'
 mkdirSync(join(propsPath, '..'), { recursive: true });
 writeFileSync(propsPath, `${JSON.stringify({ manifest, showSafeArea: false })}\n`, 'utf8');
 const output = join(renderDir, 'native-vertical.mp4');
-const result = spawnSync(process.execPath, [resolve('node_modules/@remotion/cli/remotion-cli.js'), 'render', 'src/index.ts', 'NativeVertical9x16', output, '--props', propsPath, '--codec', 'h264', '--audio-codec', 'aac', '--overwrite'], { stdio: 'inherit' });
-if (result.error) throw result.error;
-if (result.status !== 0) process.exit(result.status ?? 1);
+await renderComposition('NativeVertical9x16', output, propsPath);
 console.log(`Rendered native vertical: ${output}`);

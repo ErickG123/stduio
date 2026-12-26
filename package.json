@@ -15,7 +15,7 @@
     "vertical:from-video": "node scripts/native-vertical/from-video.mjs",
     "vertical:render": "node scripts/clips/render-native.mjs",
     "captions:import": "node scripts/captions/import-file.mjs",
-    "test": "node --experimental-strip-types --test tests",
+    "test": "node --experimental-strip-types --test \"tests/*.test.mjs\"",
     "test:unit": "node --experimental-strip-types --test tests/captions-and-crops.test.mjs",
     "studio": "remotion studio src/index.ts",
     "list": "remotion compositions src/index.ts",
@@ -43,6 +43,6 @@
     "typescript": "^5.9.0"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   }
 }
