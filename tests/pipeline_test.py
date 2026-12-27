@@ -188,7 +188,7 @@ class Logic(unittest.TestCase):
 
         def change(a, b):
             return 10 * np.log10((y[int(a * rate):int(b * rate)] ** 2).mean() / (sound[int(a * rate):int(b * rate)] ** 2).mean())
-        self.assertTrue(4 < change(6.8, 7.8) < 9 and abs(change(1, 2)) < 1, (change(6.8, 7.8), change(1, 2)))
+        self.assertTrue(3 < change(6.8, 7.8) < 7 and abs(change(1, 2)) < 1, (change(6.8, 7.8), change(1, 2)))
         self.assertLess(change(8.65, 8.8), 0)
         same = {'level': -20.0, 'speechSeconds': 9}
         self.assertEqual(voice.even_gains([same, {**same, 'level': -28.0}, {'level': None, 'speechSeconds': 0}]), [0.0, 8.0, 0.0])
@@ -593,7 +593,7 @@ class Media(unittest.TestCase):
             f.writeframes(np.repeat((sound * 32767).clip(-32768, 32767).astype('<i2'), 2).tobytes())
         report = voice.treat(c.make_runner(self.media / 'logs'), source, target, voice.STANDARD)
         self.assertIn('redução leve de ruído', report['actions'])
-        self.assertAlmostEqual(report['after']['integratedLufs'], -14, delta=.5)
+        self.assertAlmostEqual(report['after']['integratedLufs'], voice.STANDARD['targetLufs'], delta=.5)
         self.assertLessEqual(report['after']['truePeakDbtp'], -1.4)
         with wave.open(str(target), 'rb') as f:
             result = np.frombuffer(f.readframes(f.getnframes()), '<i2')[::2].astype(float)

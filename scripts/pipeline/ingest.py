@@ -190,7 +190,7 @@ def measure_voice(project, source):
     if info['level'] is None:
         print('ATENÇÃO: não encontrei fala na gravação.')
         return {'loudness': loudness, 'speechSeconds': info['speechSeconds']}
-    print(f'Voz: {loudness["integratedLufs"]:.1f} LUFS, {len(info["quiet"])} trecho(s) em que ela baixa; o tratamento leva tudo a -14 LUFS.')
+    print(f'Voz: {loudness["integratedLufs"]:.1f} LUFS, {len(info["quiet"])} trecho(s) em que ela baixa; o tratamento leva a voz a {voice.STANDARD["targetLufs"]} LUFS.')
     if loudness['integratedLufs'] < voice.LOW_SOURCE:
         print('ATENÇÃO: gravação baixa demais; o som da sala pode aparecer. Ouça voz-depois.wav antes do render.')
     return {'loudness': loudness, 'noiseDb': info['noise'] and round(info['noise'], 1), 'spreadDb': info['spreadDb'], 'toneDb': info['toneDb'], 'quiet': info['quiet']}

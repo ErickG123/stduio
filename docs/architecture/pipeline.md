@@ -45,7 +45,7 @@ Todos os tempos de `edit.json` são da gravação original. Para revisar, aument
 
 ## Áudio
 
-Vale para longos e Shorts: `"audio": { "targetLufs": -14, "truePeakDbtp": -1.5, "limiter": true, "leveling": true }`.
+Vale para longos e Shorts: `"audio": { "targetLufs": -16, "truePeakDbtp": -1.5, "limiter": true, "leveling": true }`.
 
 1. O `ingest` mede a gravação, lista os trechos em que a voz baixa e avisa se ela estiver baixa demais. Com vários clipes, iguala a fala entre eles.
 2. `audio` trata só a voz já cortada e deixa `voz.md`, `voz-antes.wav` e `voz-depois.wav` para ouvir: em `qa/<versão>/` nos longos e em `clips/<corte>/audio/` nos Shorts. O render repete o mesmo tratamento.

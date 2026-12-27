@@ -103,9 +103,9 @@ Erick recusou o vídeo em faixa no meio com card sobre o livro, achou estranho o
 ## Áudio, entrega e identidade
 
 - Medir fonte e render, conferir clipping, silêncio, inteligibilidade e sync; fazer escuta quando disponível. 
-- **Volume padrão, em longos e Shorts: -14 LUFS, pico até -1,5 dBTP** (decisão de Erick, 26/12/2026). Todo vídeo passa pela análise de voz e tem um relatório, `voz.md`.
-- **Voz nivelada por trecho.** Erick grava com o microfone do celular, perto, e às vezes baixa o tom no meio da fala. Só esses trechos sobem, até 9 dB, com rampas suaves; as pausas descem 5 dB. Depois vêm uma compressão suave e um limitador. Isso substitui a regra antiga de nunca comprimir a voz. Variações de até 1,5 dB não são tocadas, para manter a entonação.
-- **Medido em três gravações reais:** de -25 a -28 LUFS, com 19 a 60 trechos baixos cada. O som da sala fica perto de -70 dB e chega a -52 dB no volume final, sem precisar de redução de ruído nem de correção de timbre. As duas entram sozinhas, e leves, quando a análise mostrar que faltam.
+- **Volume padrão, em longos e Shorts: -16 LUFS, pico até -1,5 dBTP** (Erick escolheu de ouvido em 27/12/2026, entre três amostras; a -14 LUFS a voz soou estourada e igual demais). Todo vídeo passa pela análise de voz e tem um relatório, `voz.md`.
+- **Voz nivelada por trecho.** Erick grava com o microfone do celular, perto, e às vezes baixa o tom no meio da fala. Só esses trechos sobem, até 7 dB, com rampas suaves; as pausas descem 3 dB. Depois vêm uma compressão leve e um limitador. Isso substitui a regra antiga de nunca comprimir a voz. Variações de até 2,5 dB não são tocadas, para manter a entonação.
+- **Medido em três gravações reais:** de -25 a -28 LUFS, com 19 a 60 trechos baixos cada. O som da sala fica perto de -70 dB e continua baixo no volume final, sem precisar de redução de ruído nem de correção de timbre. As duas entram sozinhas, e leves, quando a análise mostrar que faltam.
 - **Música sempre abaixo da voz:** intro 2 LU, tela final 5 LU, encerramento do Short 6 LU. O ganho é calculado no render.
 - Vários clipes: a fala é igualada na junção, com um ganho por clipe.
 - Referência do master v3 aprovado: alvo de -18 LUFS e -1,5 dBTP; resultado -18,05 LUFS e -1,72 dBTP. São dados deste caso, não um filtro obrigatório para todas as gravações. Shorts extraídos de um master tratado preservam esse áudio e são medidos novamente; não normalizar duas vezes automaticamente. O padrão atual, abaixo, substitui esse alvo.

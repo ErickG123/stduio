@@ -8,14 +8,17 @@ import wave
 
 import common as c
 
-STANDARD = {'targetLufs': -14, 'truePeakDbtp': -1.5, 'limiter': True, 'leveling': True}
+# Valores da amostra que Erick escolheu de ouvido em 27/12/2026. Com -14 LUFS e ajustes mais fortes, a voz
+# passava 10% do tempo no pico e soava estourada; aqui passa 4%.
+STANDARD = {'targetLufs': -16, 'truePeakDbtp': -1.5, 'limiter': True, 'leveling': True}
 RATE, HOP = 16000, 800  # análise em quadros de 50 ms
 WINDOW = 1.6  # s: menor que uma frase, maior que uma palavra; preserva a entonação
-KEEP = 1.5  # dB de variação natural que ninguém mexe
-STRENGTH, MAX_UP, MAX_DOWN = .8, 9, 4
-PAUSE_DOWN = 5  # dB: as pausas descem um pouco, porque o ganho geral sobe o som da sala
-# Compressão suave antes do limitador: na fala de Erick, corta de 6% para 0,3% o tempo em que ele segura mais de 6 dB.
-COMPRESSOR, MAKEUP = 'acompressor=threshold=-20dB:ratio=2.5:attack=8:release=160:knee=6:detection=rms', 4
+KEEP = 2.5  # dB de variação natural que ninguém mexe
+STRENGTH, MAX_UP, MAX_DOWN = .6, 7, 2
+PAUSE_DOWN = 3  # dB: as pausas descem um pouco, porque o ganho geral sobe o som da sala
+# Compressão leve antes do limitador, para ele trabalhar menos. DRIVE baixa a voz antes dela; MAKEUP é o que ela tira.
+COMPRESSOR = 'acompressor=threshold=-18dB:ratio=1.8:attack=15:release=250:knee=8:detection=rms'
+DRIVE, MAKEUP = 4, 2
 QUIET = 4  # dB abaixo do normal: trecho citado no relatório
 NOISE_CLEAN, NOISE_BAD = -52, -42  # dB do ruído já no volume final: acima do 1º, redução leve; do 2º, aviso
 LOW_SOURCE = -30  # LUFS: gravação baixa demais, mesmo para o celular
@@ -151,7 +154,7 @@ def treat(runner, wav, target, audio):
     first = gain  # o compressor sempre recebe a voz no mesmo nível, seja qual for a gravação
     for _ in range(4):
         # Em 192 kHz o limitador enxerga os picos entre amostras.
-        chain = [*filters, f'volume={first - 4 if compressor else first:.2f}dB', *compressor, f'volume={gain - first + (4 if compressor else 0):.2f}dB', 'aresample=192000',
+        chain = [*filters, f'volume={first - DRIVE if compressor else first:.2f}dB', *compressor, f'volume={gain - first + (DRIVE if compressor else 0):.2f}dB', 'aresample=192000',
                  f'alimiter=limit={10 ** (ceiling / 20):.4f}:attack=5:release=80:level=0:latency=1', 'aresample=48000']
         c.run(runner, c.FFMPEG + ['-i', source, '-af', ','.join(chain), '-c:a', 'pcm_s16le', target], 'volume da voz')
         after = c.measure_loudness(runner, target)

@@ -4,7 +4,7 @@
   "source": "MA-ID-DO-LONGO/source-original.mov",
   "cover": "capa.png",
   "audio": {
-    "targetLufs": -14,
+    "targetLufs": -16,
     "truePeakDbtp": -1.5,
     "limiter": true,
     "leveling": true

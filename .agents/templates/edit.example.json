@@ -4,7 +4,7 @@
   "sourceDuration": 600,
   "output": "Obra_Review",
   "version": 1,
-  "audio": { "targetLufs": -14, "truePeakDbtp": -1.5, "limiter": true, "leveling": true },
+  "audio": { "targetLufs": -16, "truePeakDbtp": -1.5, "limiter": true, "leveling": true },
   "intro": true,
   "endScreen": true,
   "cuts": [
