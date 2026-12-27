@@ -6,7 +6,7 @@
 - **Manga Atlas Dynamic:** diagonais, retícula, pinceladas, títulos condensados e acentos amarelo/magenta seletivos.
 - Os screenshots em `references/posts-instagram-*.webp` são referências de direção; nunca inserir no render como asset final.
 - Não use capas/personagens de terceiros sem autorização. Não distorça nem redesenhe a logo.
-- Nas edições longas e verticais, consultar `.agents/references/editing-standard.md`: faixa lateral proporcional para artes nos longos; em Shorts, título/captions centralizados com margens simétricas e sem logo solta no topo. A logo pode integrar a assinatura do CTA. A posição da logo nas thumbnails não deve ser copiada automaticamente para o corpo do vídeo.
+- Nas edições longas e verticais, consultar `.agents/references/editing-standard.md`: faixa lateral proporcional para artes nos longos; em Shorts, degradê, legenda e painel de informação, sem logo solta no topo. A logo aparece no encerramento. A posição da logo nas thumbnails não deve ser copiada automaticamente para o corpo do vídeo.
 
 ## Thumbnails dos vídeos horizontais
 

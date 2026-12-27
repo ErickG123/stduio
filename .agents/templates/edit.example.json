@@ -17,5 +17,15 @@
   "notes": [
     { "id": "ano-correto", "text": "2025*", "sourceIn": 200, "sourceOut": 201.5 }
   ],
-  "corrections": [{ "match": "palavra errada", "replace": "Palavra certa" }]
+  "corrections": [{ "match": "palavra errada", "replace": "Palavra certa" }],
+  "chapters": [
+    { "title": "Abertura", "sourceIn": 0 },
+    { "title": "A obra", "sourceIn": 60 },
+    { "title": "Vale a pena?", "sourceIn": 400 }
+  ],
+  "publishing": {
+    "title": "Nome da obra | Review",
+    "description": "Texto da descrição, sem os capítulos.",
+    "pinnedComment": "Pergunta para os comentários?"
+  }
 }

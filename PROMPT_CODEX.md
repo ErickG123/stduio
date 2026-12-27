@@ -1,5 +1,7 @@
 # PROMPT PARA CODEX — Montar o pipeline de produção do Mangá Atlas
 
+> Documento histórico: foi o pedido que deu origem ao projeto. O fluxo atual está em [docs/architecture/pipeline.md](docs/architecture/pipeline.md).
+
 Você recebeu um starter Remotion para produção de vídeos do canal Mangá Atlas.
 
 ## Objetivo

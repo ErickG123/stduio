@@ -26,14 +26,29 @@ DARK = (15, 16, 18, 255)
 
 FFMPEG = ['ffmpeg', '-hide_banner', '-loglevel', 'warning', '-nostdin', '-y', '-threads', '1',
           '-filter_threads', '1', '-filter_complex_threads', '1']
-# Um único preset para todos os segmentos: SPS/PPS iguais permitem juntar sem recodificar.
-H264 = ['-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '20', '-profile:v', 'baseline', '-level:v', '4.1',
-        '-threads', '1', '-bf', '0', '-refs', '1', '-g', '60', '-keyint_min', '60', '-sc_threshold', '0',
-        '-maxrate', '30M', '-bufsize', '30M', '-pix_fmt', 'yuv420p', '-r', str(FPS), '-fps_mode:v', 'cfr',
-        '-color_range', 'tv', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
-        '-video_track_timescale', '90000']
+
+
+def h264(crf, rate):
+    """Recomendação do YouTube: High Profile, CABAC, 2 quadros B e GOP fechado de meio segundo.
+    Um único preset para todos os segmentos: SPS/PPS iguais permitem juntar sem recodificar."""
+    return ['-c:v', 'libx264', '-preset', 'fast', '-crf', str(crf), '-profile:v', 'high', '-level:v', '4.2',
+            '-threads', '1', '-bf', '2', '-b_strategy', '0', '-g', str(FPS // 2), '-keyint_min', str(FPS // 2), '-sc_threshold', '0',
+            '-maxrate', f'{rate}M', '-bufsize', f'{rate}M', '-pix_fmt', 'yuv420p', '-r', str(FPS), '-fps_mode:v', 'cfr',
+            '-color_range', 'tv', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
+            # Sem a segunda opção, quadros B deixam cada emenda 0,3 ms mais curta.
+            '-video_track_timescale', '90000', '-movie_timescale', '90000']
+
+
+# Entrega: bem acima dos 8 Mb/s sugeridos para 1080p, porque a plataforma recodifica.
+MAX_MBPS = 40
+H264 = h264(16, MAX_MBPS)
+# Peças que ainda serão recodificadas (junção de gravações, marca): perda desprezível.
+H264_MASTER = h264(10, 60)
 COLOR = ('setsar=1,setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709,'
          'format=yuv420p')
+
+# Imagem parada decodificada uma única vez. Com "-loop 1", o FFmpeg enfileira cópias e passa de 1,8 GiB.
+STILL = f'format=rgba,loop=-1:1:0,settb=1/90000,setpts=N*{90000 // FPS}'
 
 
 class ManifestError(ValueError):

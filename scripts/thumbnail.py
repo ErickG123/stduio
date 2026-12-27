@@ -21,6 +21,11 @@ TITLE = {2: [(205, 80, WHITE), (291, 88, YELLOW)],
          3: [(200, 60, WHITE), (266, 70, YELLOW), (342, 60, YELLOW)]}
 SECONDARY = [(450, 50, WHITE), (501, 49, WHITE)]
 FOOTER = (587, 43, YELLOW)
+RULE_Y = 408
+# "style": "ranking": poucas palavras, muito maiores, porque a foto divide a atenção entre várias capas.
+RANKING_TITLE = [(188, 150, WHITE), (328, 104, YELLOW)]
+RANKING_SECONDARY = [(478, 62, WHITE), (542, 62, WHITE)]
+RANKING_RULE_Y = 436
 
 
 def validate(data):
@@ -29,8 +34,48 @@ def validate(data):
     c.require(isinstance(secondary, list) and len(secondary) <= 2, 'secondary aceita até 2 linhas.')
     lines = [*title, *secondary, *([data['footer']] if data.get('footer') else [])]
     c.require(all(isinstance(x, str) and x.strip() for x in lines), 'Há linha de texto vazia.')
+    c.require(data.get('style') in (None, 'ranking'), 'style aceita apenas ranking.')
+    c.require(data.get('style') != 'ranking' or len(title) == 2 and not data.get('footer'), 'ranking usa título de 2 linhas, sem footer.')
+    hidden = data.get('hidden')
+    c.require(hidden is None or isinstance(hidden, list) and len(hidden) == 4 and all(
+        isinstance(p, list) and len(p) == 2 and all(isinstance(n, (int, float)) for n in p) and LEFT + TEXT_W < p[0] <= W and 0 <= p[1] <= H
+        for p in hidden), 'hidden precisa dos 4 cantos do livro escondido, em 1280x720: cima-esquerda, cima-direita, baixo-direita, baixo-esquerda.')
     c.require(data.get('photo'), 'photo precisa apontar para o quadro real do vídeo.')
     c.require(isinstance(data.get('version'), int) and data['version'] > 0, 'version precisa ser 1 ou maior.')
+
+
+def hide_book(image, corners, text='#1'):
+    """Cobre um livro da foto com uma silhueta escura de contorno vermelho: o primeiro lugar fica em segredo."""
+    import math
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont
+    k = 3
+    points = [(x * k, y * k) for x, y in corners]
+    big = Image.new('L', (W * k, H * k), 0)
+    ImageDraw.Draw(big).polygon(points, fill=255)
+    shape = big.resize((W, H), Image.Resampling.LANCZOS)
+    for radius, strength in ((34, 1.5), (12, 1.5)):
+        glow = Image.new('RGBA', (W, H), RED)
+        glow.putalpha(shape.filter(ImageFilter.GaussianBlur(radius)).point(lambda v: min(255, round(v * strength))))
+        image.alpha_composite(glow)
+    # Miolo quase preto, com um reflexo vermelho que sobe da base.
+    shade = Image.linear_gradient('L').resize((W, H))
+    body = Image.composite(Image.new('RGBA', (W, H), (74, 4, 18, 255)), Image.new('RGBA', (W, H), (9, 9, 12, 255)), shade)
+    body.putalpha(shape)
+    image.alpha_composite(body)
+    edge = Image.new('L', big.size, 0)
+    ImageDraw.Draw(edge).line([*points, points[0], points[1]], fill=255, width=6 * k, joint='curve')
+    line = Image.new('RGBA', (W, H), (255, 41, 62, 255))
+    line.putalpha(edge.resize((W, H), Image.Resampling.LANCZOS))
+    image.alpha_composite(line)
+    (x0, y0), (x1, y1) = corners[0], corners[1]
+    width = math.dist(corners[0], corners[1])
+    font = ImageFont.truetype(str(FONT), 400)
+    box = font.getbbox(text)
+    font = ImageFont.truetype(str(FONT), round(400 * width * .74 / (box[2] - box[0])))
+    label = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    middle = (sum(p[0] for p in corners) / 4, sum(p[1] for p in corners) / 4)
+    ImageDraw.Draw(label).text(middle, text, font=font, fill=WHITE, anchor='mm')
+    image.alpha_composite(label.rotate(-math.degrees(math.atan2(y1 - y0, x1 - x0)), Image.Resampling.BICUBIC, center=middle))
 
 
 def compose(data, photo):
@@ -38,6 +83,8 @@ def compose(data, photo):
     with Image.open(photo) as source:
         c.require(abs(source.width / source.height - W / H) < .01, 'A foto precisa ser 16:9 para não distorcer.')
         image = source.convert('RGBA').resize((W, H), Image.Resampling.LANCZOS)
+    if data.get('hidden'):
+        hide_book(image, data['hidden'])
     mask = Image.new('L', image.size, 0)
     draw = ImageDraw.Draw(mask)
     draw.rectangle((0, 0, SOLID_X, H), fill=255)
@@ -64,10 +111,12 @@ def compose(data, photo):
             c.require(size >= 30, f'Texto longo demais para a thumbnail: {text}')
         draw.text((LEFT - box[0], y - box[1]), text, font=font, fill=color)
 
-    for text, style in zip(data['title'], TITLE[len(data['title'])]):
+    ranking = data.get('style') == 'ranking'
+    for text, style in zip(data['title'], RANKING_TITLE if ranking else TITLE[len(data['title'])]):
         line(text, style)
-    draw.rectangle((LEFT, 408, LEFT + TEXT_W, 420), fill=RED)
-    for text, style in zip(data.get('secondary', []), SECONDARY):
+    rule = RANKING_RULE_Y if ranking else RULE_Y
+    draw.rectangle((LEFT, rule, LEFT + TEXT_W, rule + 12), fill=RED)
+    for text, style in zip(data.get('secondary', []), RANKING_SECONDARY if ranking else SECONDARY):
         line(text, style)
     if data.get('footer'):
         line(data['footer'], FOOTER)

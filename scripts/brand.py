@@ -1,7 +1,7 @@
-"""Renderiza a intro e a tela final do canal, uma de cada vez, em <mediaRoot>/_marca.
+"""Renderiza a intro, a tela final e o encerramento dos Shorts, um de cada vez, em <mediaRoot>/_marca.
 
-Uso: npm run brand            as duas
-     npm run brand -- intro   somente uma (intro ou endscreen)
+Uso: npm run brand            as três peças
+     npm run brand -- intro   somente uma (intro, endscreen ou short)
 A intro usa as imagens listadas em <mediaRoot>/_marca/capas/fontes.json e a música de public/audio/private/
 (origem e licença em intro-musica.md, na mesma pasta).
 """
@@ -16,10 +16,13 @@ import brand_spines  # noqa: E402
 import common as c  # noqa: E402
 
 PIECES = {'intro': ('ChannelIntro16x9', 'intro.mp4', 'intro-tema.wav'),
-          'endscreen': ('ChannelEndScreen16x9', 'tela-final.mp4', 'final-tema.wav')}
+          'endscreen': ('ChannelEndScreen16x9', 'tela-final.mp4', 'final-tema.wav'),
+          'short': ('ShortClosing9x16', 'encerramento-short.mp4', 'short-tema.wav')}
 MUSIC = c.WORKSPACE / 'public/audio/private/maou_bgm_neorock54.mp3'
 # Trechos da música: a intro começa numa batida forte; a tela final fica mais baixa, sob os elementos.
-CUTS = {'intro-tema.wav': (5.949, 5, -15, .5), 'final-tema.wav': (32.0, 15, -23, 1.5)}
+# (início, duração, LUFS, saída, entrada). No Short, a batida cai na entrada da logo, já com o volume cheio.
+CUTS = {'intro-tema.wav': (5.949, 5, -15, .5, .03), 'final-tema.wav': (32.0, 15, -23, 1.5, .03),
+        'short-tema.wav': (5.649, 4.5, -24, 1.2, .3)}
 CLI = c.WORKSPACE / 'node_modules/@remotion/cli/remotion-cli.js'
 
 
@@ -41,8 +44,8 @@ def main():
         (public / part).mkdir(parents=True, exist_ok=True)
     shutil.copytree(c.WORKSPACE / 'public/brand', public / 'brand', dirs_exist_ok=True)
     c.require(MUSIC.is_file(), f'Música não encontrada: {MUSIC}')
-    for name, (start, seconds, lufs, fade) in CUTS.items():
-        filters = (f'loudnorm=I={lufs}:TP=-1.5:LRA=11,afade=t=in:d=0.03,'
+    for name, (start, seconds, lufs, fade, rise) in CUTS.items():
+        filters = (f'loudnorm=I={lufs}:TP=-1.5:LRA=11,afade=t=in:d={rise},'
                    f'afade=t=out:st={seconds - fade}:d={fade},aresample=48000')
         c.run(runner, c.FFMPEG + ['-ss', start, '-t', seconds, '-i', MUSIC, '-af', filters, '-c:a', 'pcm_s16le',
                                   public / 'audio/brand' / name], f'trecho {name}')
@@ -65,17 +68,16 @@ def main():
         frames = folder / 'frames' / name
         shutil.rmtree(frames, ignore_errors=True)
         c.run(runner, ['node', CLI, 'render', bundle, composition, frames, '--sequence', '--concurrency', '1',
-                       '--image-format', 'jpeg', '--jpeg-quality', '95', '--image-sequence-pattern', 'q-[frame].[ext]',
+                       '--image-format', 'png', '--image-sequence-pattern', 'q-[frame].[ext]',
                        *extra.get(name, [])], f'quadros {name}')
         listing = frames / 'quadros.txt'
-        images = sorted(frames.glob('q-*.jpeg'))
+        images = sorted(frames.glob('q-*.png'))
         c.require(images, f'Nenhum quadro gerado em {frames}')
         c.write_concat(listing, images)
         partial = folder / f'{filename[:-4]}.partial.mp4'
         graph = f'setpts=N/{c.FPS}/TB,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,{c.COLOR}'
         c.run(runner, c.FFMPEG + ['-f', 'concat', '-safe', '0', '-i', listing, '-i', public / 'audio/brand' / sound,
-                                  '-vf', graph, '-r', c.FPS, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17',
-                                  '-threads', '1', '-c:a', 'aac', '-b:a', '192k', '-frames:v', len(images),
+                                  '-vf', graph, *c.H264_MASTER, '-c:a', 'aac', '-b:a', '320k', '-frames:v', len(images),
                                   '-movflags', '+faststart', partial], f'codificar {name}')
         os.replace(partial, folder / filename)
         shutil.rmtree(frames)

@@ -3,7 +3,7 @@
 ## Camadas
 
 - `src/features/clip-extraction`: seleção candidata e ranking heurístico de janelas de transcrição.
-- `src/features/media-validation`: inspeção FFprobe/FFmpeg (scripts locais) e schema de origem.
+- `scripts/pipeline`: fluxo atual de longos e Shorts, com inspeção e validação por FFprobe/FFmpeg; ver [pipeline.md](pipeline.md).
 - `src/features/captions`: tipos, provedor, glossário, presets, safe areas, componentes compartilhados e utilitários SRT/VTT.
 - `src/features/vertical`: schemas/crops, DerivedShort9x16 e NativeVertical9x16.
 - `src/compositions`: identidade, templates horizontais e vitrines de componentes.

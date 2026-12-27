@@ -1,11 +1,8 @@
-# Mangá Atlas — YouTube Studio (Starter)
+# Mangá Atlas Studio
 
-Projeto **independente e não destrutivo** para usar com Codex + Remotion no Windows.
+Estúdio de produção dos vídeos do canal Mangá Atlas: vídeos longos, Shorts, cards, thumbnails, intro e tela final. Usa Remotion, React e TypeScript nas peças animadas, e Python com FFmpeg na edição.
 
-## Estado do pacote
-
-**É uma base de templates e demonstração**, não um editor final nem um vídeo de unboxing montado.
-Não contém gravações reais, áudio narrado ou músicas. Os dois prints do Instagram são **referências**, não elementos inseridos nos vídeos.
+As gravações, músicas, capas e projetos reais ficam fora do repositório. Os prints do Instagram são **referências**, não elementos dos vídeos.
 
 ## Requisitos
 
@@ -16,7 +13,6 @@ Não contém gravações reais, áudio narrado ou músicas. Os dois prints do In
 ## Como começar
 
 ```powershell
-cd Manga_Atlas_YouTube_Studio_Starter
 npm run preflight
 npm install
 npm run typecheck
@@ -27,7 +23,9 @@ npm run studio
 
 Abra o Remotion Studio no endereço local exibido pelo terminal. As composições se dividem em **Identidade** e **Templates**.
 
-## Renderizações
+## Demonstrações em Remotion
+
+Estas composições são da base inicial. A intro, a tela final e o encerramento em uso saem de `npm run brand`.
 
 ```powershell
 npm run render:intro
@@ -44,6 +42,7 @@ A pasta `out/` é gerada durante a exportação. O template de unboxing também 
 Os vídeos longos, Shorts e cards usam comandos únicos, descritos em [docs/architecture/pipeline.md](docs/architecture/pipeline.md):
 
 ```powershell
+npm run ingest -- MA-ID "C:\caminho\gravacao-ou-pasta"
 npm run long -- MA-ID check
 npm run analyze -- MA-ID
 npm run cards -- MA-ID
@@ -58,7 +57,7 @@ Requer Python 3.12 com Pillow, NumPy e faster-whisper, além do FFmpeg no PATH.
 ## Organização de arquivos
 
 ```
-Manga_Atlas_YouTube_Studio_Starter/
+stduio/
   references/                   # Logo e capturas fornecidas; uso editorial de referência
   public/brand/                 # Logo circular com transparência externa
   public/footage/               # Vídeos originais do celular (não versionar)
@@ -68,11 +67,15 @@ Manga_Atlas_YouTube_Studio_Starter/
   src/compositions/             # Intro, outro, cards, demonstrações
   src/data/                     # Manifestos de cenas
   src/theme/                    # Paleta e tipografia
-  AGENTS.md                     # Regras permanentes para Codex
-  PROMPT_CODEX.md               # Instrução de implementação por fases
+  scripts/pipeline/             # Edição, Shorts, junção de clipes e conferência
+  .agents/                      # Skills, referências e modelos de projeto
+  docs/architecture/            # Fluxo, uso dos modelos e decisões técnicas
+  AGENTS.md                     # Regras permanentes para Codex e Claude
 ```
 
-## Importando imagens reais para o unboxing
+## Importação do fluxo anterior
+
+Para vídeos novos, use `npm run ingest`.
 
 Passe os arquivos originais locais ao script de importação. Ele copia os vídeos sem substituir arquivos e registra os metadados de vídeo e áudio do ffprobe, sem upload remoto:
 
@@ -93,17 +96,13 @@ Os arquivos ficam em `out/qa/<id>/`. A medição não substitui a escuta; normal
 
 O manifesto é a fonte dos segmentos de cena. Ajuste os intervalos com base no material real; a demo sem mídia continua identificada como storyboard e não deve ser publicada.
 
-## Integração com Mangá Atlas Studio
-
-Se você já tem um monorepo Mangá Atlas Studio, não misture duas instalações independentes sem auditar a estrutura. Use este pacote como referência e peça ao Codex para migrar as composições e tokens de tema para o módulo Remotion já existente, preservando AGENTS e templates atuais.
-
 ## Boas práticas
 
 - Preserve os arquivos originais; trabalhe com cópias organizadas.
 - Use fotos e vídeos próprios de mangás sempre que possível.
 - Não reutilize imagens de terceiros sem avaliar direitos de uso.
 - Fontes são fallbacks do sistema; defina fontes abertas licenciadas localmente se precisar de consistência rigorosa.
-- A referência da logo tem **150x150 px**. O asset circular em `public/brand/` é preservado como asset de compatibilidade, não um vetor real.
+- A logo em vetor está em `src/components/MangaAtlasLogo.tsx`; o PNG circular em `public/brand/` é o arquivo original.
 - A tela final é cenário visual; os cartões interativos são colocados posteriormente no YouTube Studio.
 
 ## Limites da validação

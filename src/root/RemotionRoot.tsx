@@ -7,6 +7,7 @@ import { UnboxingDemo } from '../compositions/UnboxingDemo';
 import { ShortDemo } from '../compositions/ShortDemo';
 import { CHANNEL_INTRO_FRAMES, ChannelIntro } from '../compositions/ChannelIntro';
 import { CHANNEL_END_SCREEN_FRAMES, ChannelEndScreen } from '../compositions/ChannelEndScreen';
+import { SHORT_CLOSING_FRAMES, ShortClosing } from '../compositions/ShortClosing';
 import { MangaAtlasLogo } from '../components/MangaAtlasLogo';
 import { FPS } from '../theme/tokens';
 import { project001 } from '../data/project001';
@@ -22,6 +23,7 @@ export const RemotionRoot: React.FC = () => <>
   <Folder name="Identidade">
     <Composition id="ChannelLogo" component={LogoStill} durationInFrames={1} fps={FPS} width={2400} height={2400}/>
     <Composition id="ChannelIntro16x9" component={ChannelIntro} defaultProps={{covers:[] as string[]}} durationInFrames={CHANNEL_INTRO_FRAMES} fps={FPS} width={1920} height={1080}/>
+    <Composition id="ShortClosing9x16" component={ShortClosing} defaultProps={{covers:[] as string[]}} durationInFrames={SHORT_CLOSING_FRAMES} fps={FPS} width={1080} height={1920}/>
     <Composition id="ChannelEndScreen16x9" component={ChannelEndScreen} defaultProps={{covers:[] as string[]}} durationInFrames={CHANNEL_END_SCREEN_FRAMES} fps={FPS} width={1920} height={1080}/>
     <Composition id="IntroMain16x9" component={Intro} durationInFrames={108} fps={FPS} width={1920} height={1080}/>
     <Composition id="IntroMain9x16" component={Intro} defaultProps={{vertical:true}} durationInFrames={108} fps={FPS} width={1080} height={1920}/>

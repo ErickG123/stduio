@@ -31,7 +31,7 @@ O render H.264/AAC sai em `projects/<id>/renders/`. A URL do vídeo pai fica nul
 
 ## Padrão visual e campanha de lançamento
 
-Consultar `.agents/references/editing-standard.md` e o guia de captions. Shorts usam margens simétricas para centralizar título/legendas/CTA no eixo real do quadro, sem logo solta no topo. Quando o crop reserva espaço superior, manter o nome completo da obra e o tema menor durante a fala; não preencher a saída de um objeto com capa sem relação com o assunto. No encerramento, a marca integra um bloco compacto com chamada principal, pergunta e engajamento.
+O padrão visual dos Shorts está em `.agents/references/editing-standard.md` e só o fluxo único o produz. Este fluxo anterior não tem o degradê, o painel nem o encerramento animado.
 
 Quando os cortes acompanham uma estreia, preencher `.agents/templates/release-plan.md`. Um teaser antes e dois temas diferentes depois é uma opção editorial a aprovar por projeto. Antes, mostrar apenas a data/hora fornecida pelo criador; depois, direcionar à review, conferindo sua publicação antes do post. Calendário local não equivale a upload ou agendamento no YouTube.
 

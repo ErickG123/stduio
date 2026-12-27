@@ -5,6 +5,7 @@ O master horizontal é somente lido. Todos os tempos são segundos do master, co
 O render exige "approval": "approved" no corte.
 """
 import argparse
+import difflib
 import hashlib
 import json
 import math
@@ -13,32 +14,47 @@ import re
 import shutil
 import sys
 import wave
+from pathlib import Path
 
+sys.path.insert(1, str(Path(__file__).resolve().parents[1]))
 import analyze
+import cards
 import common as c
 import long
+import quality
 import reframe
 from common import require
 
 W, H = 1080, 1920
-POST_ROLL = 4
+POST_ROLL = 4.5  # duração de encerramento-short.mp4, feito por `npm run brand -- short`
+CLOSING = 'encerramento-short.mp4'
+QUESTION_AT = .95  # a pergunta entra depois da logo e fica até o fim
 MAX_SECONDS = 180
-# Área das artes e cards: entre o cabeçalho e as legendas, com 150 px livres de cada lado.
-ART_BOX, ART_CENTER_Y = (780, 820), 925
+# O vídeo ocupa dois terços do quadro e escurece até a legenda; embaixo dela, o painel de informação.
+VIDEO_H = 1300
+SHADE = (1110, VIDEO_H)  # o degradê só fica opaco onde o vídeo acaba; a legenda tem sombra própria
+WIDE_H, WIDE_TOP = 608, 264  # "crop": "wide" mostra o quadro 16:9 inteiro
+ART_BOX, ART_CENTER_Y = (820, 980), 580
+NOTE_SIZE, NOTE_CENTER_Y = 50, 1060
+LIMITER_MAX = 9  # dB: acima disso a gravação precisa de outro cuidado
 LAYOUTS = ('center', 'full')
-HEADER_FADE = .22
+HEADER_FADE = .2
 CAPTION_FADE = .12
 JOIN_FADE = .01
 PAUSE_SECONDS, PAUSE_BREATH = .7, .15
 # Limites conservadores: valem também para quem publica por agendador.
 TEXT_LIMITS = {'title': 100, 'description': 5000, 'reels': 2200, 'tiktok': 2200}
-CAPTION_SIZE = 44
-CAPTION_WIDTH = 724
-CAPTION_CENTER_Y = 1490
-FULL_FRAME = {'height': 608, 'top': 621}
-CROPPED_FRAME = {'height': 810, 'top': 520}
-WEAK_WORDS = {'a', 'o', 'e', 'de', 'do', 'da', 'em', 'que', 'pra', 'para', 'uma', 'um', 'ou', 'se', 'com', 'ao', 'os', 'as'}
-WEAK_LINE_END = {'a', 'o', 'e', 'de', 'do', 'da', 'em', 'que', 'pra', 'para'}
+CAPTION_SIZE = 58
+ASS_SIZE = 65  # o libass mede a altura da linha: 65 equivale a 58 px da Arial
+CAPTION_WIDTH = 780
+CAPTION_CENTER_Y = 1306
+# Palavras que pedem a seguinte: uma legenda ou linha que termina nelas parte a frase.
+WEAK_WORDS = set("""a o e é de do da dos das em no na nos nas num numa que pra pro para por uma um uns umas ou se com ao aos os as
+não nem mas como quando onde porque eu você ele ela eles elas nós me te lhe meu minha seu sua esse essa este esta isso aquele aquela
+aí muito muita mais menos tão já só ainda também nenhum nenhuma algum alguma todo toda cada foi era ser está estão tem tinha
+vai vou faz fica acho sobre entre sem até""".split())
+# Começar uma legenda por estas separa o complemento do que veio antes.
+LINKED_START = {'de', 'do', 'da', 'dos', 'das'}
 
 
 def validate(manifest):
@@ -49,6 +65,7 @@ def validate(manifest):
     if 'targetLufs' in audio:
         require(-24 <= audio['targetLufs'] <= -13 and -6 <= audio.get('truePeakDbtp', -1.5) <= -1,
                 'audio: use targetLufs entre -24 e -13 e truePeakDbtp entre -6 e -1.')
+    require('targetLufs' in audio or not audio.get('limiter'), 'audio: limiter precisa de targetLufs.')
     clips = manifest.get('clips')
     require(isinstance(clips, list) and clips, 'Informe ao menos um corte em clips.')
     c.check_ids(clips, 'clips')
@@ -60,15 +77,19 @@ def validate(manifest):
 
 
 def validate_clip(manifest, clip, label):
-    for field in ('slug', 'topic', 'question', *TEXT_LIMITS):
+    for field in ('slug', 'topic', 'question', 'title', 'description'):
         require(isinstance(clip.get(field), str) and clip[field].strip(), f'{label}: campo obrigatório: {field}')
-    for field, limit in TEXT_LIMITS.items():
+    # Os Shorts saem para o YouTube; textos de outras plataformas são opcionais.
+    texts = {field: clip[field] for field in TEXT_LIMITS if field in clip}
+    for field, text in texts.items():
+        require(isinstance(text, str) and text.strip(), f'{label}: {field} vazio; escreva o texto ou remova o campo.')
+    for field, limit in ((f, TEXT_LIMITS[f]) for f in texts):
         require(len(clip[field]) <= limit, f'{label}: {field} tem {len(clip[field])} caracteres; o limite é {limit}.')
-    for name, text in (('YouTube', f'{clip["title"]} {clip["description"]}'), ('reels', clip['reels']), ('tiktok', clip['tiktok'])):
+    for name, text in (('YouTube', f'{clip["title"]} {clip["description"]}'), *((f, texts[f]) for f in ('reels', 'tiktok') if f in texts)):
         tags = {t.lower() for t in re.findall(r'#\w+', text)}
         require(len(tags) <= 5, f'{label}: {name} tem {len(tags)} hashtags; use no máximo 5.')
-    require(len({clip[k].strip() for k in ('description', 'reels', 'tiktok')}) == 3,
-            f'{label}: escreva um texto próprio para cada plataforma em description, reels e tiktok.')
+    captions = [text.strip() for field, text in texts.items() if field != 'title']
+    require(len(set(captions)) == len(captions), f'{label}: escreva um texto próprio para cada plataforma.')
     require(not set(clip['slug']) & set('/\\:*?"<>|'), f'{label}: slug com caractere inválido.')
     require(clip.get('phase') in ('before', 'after', None), f'{label}: phase deve ser before, after ou null.')
     require(clip.get('approval') in ('proposed', 'approved'), f'{label}: approval deve ser proposed ou approved.')
@@ -112,8 +133,10 @@ def validate_clip(manifest, clip, label):
         require(isinstance(note.get('text'), str) and note['text'].strip(), f'{where}: informe text.')
         begin, end = timeline.span(note, where)
         require(end - begin > 2 * CAPTION_FADE, f'{where}: curta demais para os fades.')
-    if clip.get('crop'):
-        reframe.validate(clip['crop'].get('keyframes'), label)
+    crop = clip.setdefault('crop', {'keyframes': [{'t': 0, 'x': reframe.MAX_X // 2}]})
+    if crop != 'wide':
+        require(isinstance(crop, dict), f'{label}: crop deve ser "wide" ou ter keyframes.')
+        reframe.validate(crop.get('keyframes'), label)
     for rule in clip.get('corrections', []):
         require(isinstance(rule.get('match'), str) and isinstance(rule.get('replace'), str),
                 f'{label}: cada correção precisa de match e replace.')
@@ -171,6 +194,16 @@ def caption_font(size=CAPTION_SIZE):
     return ImageFont.truetype(str(c.FONT_BOLD), size)
 
 
+def line_cost(words, i, font):
+    """Prefere quebrar depois de vírgula e evita deixar uma palavra solta depois dela."""
+    unit = font.size
+    cost = 3 * unit if c.bare(words[i - 1]) in WEAK_WORDS else 0
+    cost += 2 * unit if words[i].lower() in LINKED_START else 0
+    cost -= 5 * unit if words[i - 1].endswith((',', '.', '?', '!', ';', ':')) else 0
+    cost += 4 * unit if i > 1 and words[i - 2].endswith((',', '.', '?', '!', ';', ':')) else 0
+    return cost
+
+
 def wrap(text, font, max_width=CAPTION_WIDTH):
     if font.getlength(text) <= max_width:
         return [text]
@@ -179,7 +212,7 @@ def wrap(text, font, max_width=CAPTION_WIDTH):
         first, second = ' '.join(words[:i]), ' '.join(words[i:])
         a, b = font.getlength(first), font.getlength(second)
         if max(a, b) <= max_width:
-            choices.append((abs(a - b) + (100 if words[i - 1].lower() in WEAK_LINE_END else 0), first, second))
+            choices.append((abs(a - b) + line_cost(words, i, font), first, second))
     return list(min(choices)[1:]) if choices else None
 
 
@@ -199,8 +232,15 @@ def build_captions(words, duration, font):
             penalty = 4 + 1.2 * (length - 2.6) ** 2
             penalty += 30 if length < .8 else 0
             penalty += 14 if len(group) == 1 else 0
-            penalty += 16 if c.bare(last) in WEAK_WORDS else 0
-            penalty -= 4 if last.endswith(('.', '?', '!')) else 1.5 if last.endswith(',') else 0
+            if j < n:
+                # Uma pausa na fala é o melhor lugar para trocar de legenda.
+                pause = min(.6, max(0, words[j]['start'] - group[-1]['end']))
+                ended = last.endswith(('.', '?', '!', ',', ';', ':'))
+                penalty -= 20 * pause + (8 if last.endswith(('.', '?', '!')) else 5 if ended else 0)
+                penalty += 18 if c.bare(last) in WEAK_WORDS and not ended else 0
+                penalty += 10 if words[j]['text'].lower() in LINKED_START else 0
+                penalty += 12 if len(group) > 1 and group[-2]['text'].endswith(('.', '?', '!', ',')) else 0
+            penalty += 10 if any(w['text'].endswith(('.', '?', '!')) for w in group[:-1]) else 0
             if penalty + costs[j] < costs[i]:
                 costs[i], steps[i] = penalty + costs[j], j
     groups, i = [], 0
@@ -253,13 +293,6 @@ def ass_time(ms):
     return f'{hours}:{minutes:02}:{seconds:02}.{cs:02}'
 
 
-def rounded_box(w, h, r=12):
-    k = .552285 * r
-    return (f'm {r} 0 l {w-r} 0 b {w-r+k:.2f} 0 {w} {r-k:.2f} {w} {r} l {w} {h-r} b {w} {h-r+k:.2f} '
-            f'{w-r+k:.2f} {h} {w-r} {h} l {r} {h} b {r-k:.2f} {h} 0 {h-r+k:.2f} 0 {h-r} l 0 {r} '
-            f'b 0 {r-k:.2f} {r-k:.2f} 0 {r} 0')
-
-
 ASS_HEADER = f'''[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
@@ -270,89 +303,123 @@ YCbCr Matrix: TV.709
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Caption,Arial,{CAPTION_SIZE},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,0,0,5,150,150,0,1
+Style: Caption,Arial,{ASS_SIZE},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,0,0,5,150,150,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 '''
 
 
-def write_ass(path, cues, font):
+def write_ass(path, cues):
     events = []
     for cue in cues:
-        lines = cue['text'].splitlines()
-        width = min(780, max(160, round(max(font.getlength(t) for t in lines) + 52)))
-        height = len(lines) * 54 + 32
-        left, top = round(540 - width / 2), round(CAPTION_CENTER_Y - height / 2)
+        # Sem tarja: a sombra suave garante a leitura sobre a parte clara do degradê.
         fade = min(120, round((cue['endMs'] - cue['startMs']) / 4))
-        box = (f'{{\\an7\\pos({left},{top})\\bord0\\shad0\\p1\\1c&H000000&\\1a&H44&\\fad({fade},{fade})}}'
-               + rounded_box(width, height))
-        text = (f'{{\\an5\\pos(540,{CAPTION_CENTER_Y})\\bord0\\shad0\\b1\\fs{CAPTION_SIZE}\\q2\\fad({fade},{fade})}}'
+        text = (f'{{\\an5\\pos({W // 2},{CAPTION_CENTER_Y})\\bord5\\blur6\\3a&H48&\\shad0\\b1\\fs{ASS_SIZE}\\q2\\fad({fade},{fade})}}'
                 + cue['text'].replace('\n', r'\N'))
-        for layer, data in enumerate((box, text)):
-            events.append(f'Dialogue: {layer},{ass_time(cue["startMs"])},{ass_time(cue["endMs"])},Caption,,0,0,0,,{data}')
+        events.append(f'Dialogue: 0,{ass_time(cue["startMs"])},{ass_time(cue["endMs"])},Caption,,0,0,0,,{text}')
     path.write_text(ASS_HEADER + '\n'.join(events) + '\n', encoding='utf-8')
 
 
 # --- Cabeçalho e encerramento ----------------------------------------------
 
-def centered(draw, text, y, size, color=c.WHITE, width=780):
-    font = caption_font(size)
-    for i, line in enumerate(text.splitlines()):
-        require(font.getlength(line) <= width, f'Texto largo demais para {size}px: "{line}". Quebre em duas linhas.')
-        left, top, right, _ = draw.textbbox((0, 0), line, font=font)
-        draw.text((540 - (right - left) / 2 - left, y + i * size * 1.16 - top), line, font=font, fill=color)
-
-
-def make_header(manifest, clip, target):
-    from PIL import Image, ImageDraw
-    image = Image.new('RGBA', (1080, 1920), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(image)
-    title = manifest['workTitle']
-    if '\n' not in title:
-        lines = wrap(title, caption_font(50), 780)
-        require(lines, 'workTitle não cabe em duas linhas no cabeçalho.')
-        title = '\n'.join(lines)
-    require(title.count('\n') <= 1, 'workTitle aceita no máximo duas linhas.')
-    centered(draw, title, 268 - 58 * title.count('\n'), 50)
-    draw.rectangle((498, 335, 582, 341), fill=c.RED)
-    centered(draw, clip['topic'], 378, 40, c.GRAY)
+def make_header(manifest, clip, assets, target):
+    """Obra e tema no painel, com a capa quando shorts.json informa "cover"."""
+    details = [(clip['topic'], cards.LABEL)]
     if clip.get('phase') == 'before':
-        centered(draw, f'Review completa · {release_text(manifest)}', 474, 29)
+        details.append((f'Review completa · {release_text(manifest)}', c.WHITE))
+    item = {'title': ' '.join(manifest['workTitle'].split()), 'cover': manifest.get('cover')}
+    cards.vertical_header(item, details, assets).save(target)
+
+
+def make_shade(target):
+    """Degradê que leva o vídeo até o fundo escuro, com o painel de informação já desenhado."""
+    from PIL import Image, ImageDraw
+    start, end = SHADE
+    alpha = Image.new('L', (1, H))
+    for y in range(H):
+        t = min(1, max(0, (y - start) / (end - start)))
+        alpha.putpixel((0, y), round(255 * t * t * (3 - 2 * t)))
+    image = Image.new('RGBA', (W, H), (15, 16, 18, 255))
+    image.putalpha(alpha.resize((W, H)))
+    cards.vertical_panel(ImageDraw.Draw(image))
     image.save(target)
 
 
-def make_cta(manifest, clip, frame_path, target):
-    from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
-    with Image.open(frame_path) as source:
-        frame = source.convert('RGB')
-    background = frame.resize((3413, 1920), Image.Resampling.LANCZOS)
-    x = (background.width - 1080) // 2
-    background = background.crop((x, 0, x + 1080, 1920)).filter(ImageFilter.GaussianBlur(35))
-    background = ImageEnhance.Brightness(background).enhance(.22)
-    layout = FULL_FRAME
-    if clip.get('crop'):
-        layout = CROPPED_FRAME
-        left = round(reframe.position(clip['crop']['keyframes'], clip['parts'][-1]['sourceOut']))
-        frame = frame.crop((left, 0, left + reframe.CROP_W, reframe.SOURCE_H))
-    background.paste(frame.resize((1080, layout['height']), Image.Resampling.LANCZOS), (0, layout['top']))
-    image = background.convert('RGBA')
-    image.alpha_composite(Image.new('RGBA', image.size, (7, 8, 10, 230)))
-    draw = ImageDraw.Draw(image)
-    with Image.open(c.LOGO) as source:
-        logo = source.convert('RGBA').resize((76, 76), Image.Resampling.LANCZOS)
-    font = caption_font(36)
-    start = round(540 - (96 + font.getlength('@mangaatlas')) / 2)
-    image.alpha_composite(logo, (start, 590))
-    box = draw.textbbox((0, 0), '@mangaatlas', font=font)
-    draw.text((start + 96, 628 - (box[3] - box[1]) / 2 - box[1]), '@mangaatlas', font=font, fill=c.WHITE)
-    if clip.get('phase'):
-        when = release_text(manifest) if clip['phase'] == 'before' else 'no canal'
-        centered(draw, f'Review completa\n{when}', 755, 72)
-    centered(draw, clip['question'], 1030, 43)
-    draw.rectangle((498, 1220, 582, 1226), fill=c.RED)
-    centered(draw, 'CURTA · COMENTE · SIGA', 1254, 30)
-    image.convert('RGB').save(target)
+def split_block(folder, name):
+    """Separa a capa do texto, para a capa não piscar quando só o texto muda."""
+    from PIL import Image
+    image = Image.open(folder / f'{name}.png').convert('RGBA')
+    for part, box in (('side', (0, 0, cards.VERTICAL_SPLIT, H)), ('text', (cards.VERTICAL_SPLIT, 0, W, H))):
+        layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        layer.paste(image.crop(box), box[:2])
+        layer.save(folder / f'{name}-{part}.png')
+
+
+def block_states(clip, timeline):
+    """O que ocupa o bloco em cada momento: (nome, início, fim), sem buracos nem sobreposição."""
+    cards_ = sorted((*timeline.span(i), f'art-{i["id"]}') for i in clip['insertions'] if i['layout'] == 'full')
+    # Já visível no primeiro quadro e até o último.
+    states, start, stop = [], -HEADER_FADE, timeline.duration + HEADER_FADE
+    for a, b, name in [*cards_, (stop, stop, None)]:
+        if a - start >= 1.5 or not states and name is None:
+            states.append(('header', start, a))
+        elif states:
+            states[-1] = (*states[-1][:2], a)  # intervalo curto demais para o título voltar
+        else:
+            a = start
+        if name:
+            states.append((name, a, b))
+        start = b
+    return states
+
+
+def block_layers(clip, timeline, read=lambda name: Path(name).read_bytes()):
+    """O texto sai antes de o próximo entrar; a capa igual fica parada."""
+    layers, sides = [], []
+    for name, a, b in block_states(clip, timeline):
+        layers.append((f'{name}-text.png', a, b - a, HEADER_FADE))
+        side = f'{name}-side.png'
+        if sides and read(sides[-1][0]) == read(side):
+            sides[-1] = (*sides[-1][:2], b)
+        else:
+            sides.append((side, a, b))
+    return layers + [(name, a, b - a, HEADER_FADE) for name, a, b in sides]
+
+
+def make_question(manifest, clip, folder):
+    """Uma imagem por linha, para cada linha entrar em sequência. O resto do encerramento é o vídeo da marca."""
+    from PIL import Image, ImageDraw
+    phase, width = clip.get('phase'), 780
+    rows, manual = [], clip['question'].split('\n')
+    if phase:
+        rows.append((f'Review completa {"· " + release_text(manifest) if phase == "before" else "no canal"}', caption_font(42), c.RED, 892))
+    largest = 68 if phase else 80
+    font = caption_font(largest)
+    while len(manual) <= 3 and font.size > 60 and any(font.getlength(x) > width for x in manual):
+        font = caption_font(font.size - 2)
+    if len(manual) > 3 or any(font.getlength(x) > width for x in manual):
+        font, manual = cards.wrap(' '.join(manual), largest, width, 3)
+    require(font.size >= 48, f'{clip["id"]}: pergunta longa demais para o encerramento; encurte.')
+    step = font.size * 1.16
+    y = (1062 if phase else 1030) - step * (len(manual) - 1) / 2
+    rows += [(text, font, c.WHITE, y + i * step) for i, text in enumerate(manual)]
+    for old in folder.glob('question-*.png'):
+        old.unlink()
+    for i, (text, face, color, middle) in enumerate(rows):
+        image = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(image).text((W / 2, middle), text, font=face, fill=color, anchor='mm')
+        image.save(folder / f'question-{i}.png')
+
+
+def closing_graph(lines):
+    """Último quadro do Short se dissolve no encerramento; a pergunta sobe linha a linha."""
+    graph = (f'[1:v]{c.STILL},fade=t=out:st=0:d=0.3:alpha=1[last];[0:v][last]overlay=0:0:shortest=1[b0];')
+    for i in range(lines):
+        start = QUESTION_AT + i * .14
+        graph += (f'[{i + 2}:v]{c.STILL},fade=t=in:st={start:.2f}:d=0.4:alpha=1[q{i}];'
+                  f"[b{i}][q{i}]overlay=0:'36*pow(1-clip((t-{start:.2f})/0.6,0,1),3)':shortest=1[b{i + 1}];")
+    return graph + f'[b{lines}]{c.COLOR}[v]'
 
 
 # --- Artes e filtros --------------------------------------------------------
@@ -368,30 +435,28 @@ def range_graph(clip, timeline, x):
     """Um trecho contínuo do master. A câmera nunca muda de tamanho; artes, cabeçalho e legendas
     seguem o relógio do Short, então uma emenda no meio delas não reinicia o fade."""
     seconds, begin = x['frames'] / c.FPS, x['begin']
-    layout, crop = FULL_FRAME, ''
-    if clip.get('crop'):
-        layout = CROPPED_FRAME
-        crop = (f'scale={reframe.SOURCE_W}:{reframe.SOURCE_H},crop={reframe.CROP_W}:{reframe.SOURCE_H}:'
-                f"x='{reframe.expression(clip['crop']['keyframes'], x['in'])}':y=0,")
-    graph = (
-        f'[0:v]setpts=PTS-STARTPTS,fps={c.FPS},split=2[background][foreground];'
-        '[background]scale=570:320,crop=180:320,gblur=sigma=9,format=rgb24,'
-        f'colorchannelmixer=rr=.22:gg=.22:bb=.22,scale={W}:{H},format=yuv420p[bg];'
-        f'[foreground]{crop}scale={W}:{layout["height"]}[fg];[bg][fg]overlay=0:{layout["top"]}:shortest=1[base];')
-    layers = [('header.png', 0, timeline.duration, HEADER_FADE)]
-    for name, items in (('art', clip['insertions']), ('note', clip['notes'])):
+    if clip['crop'] == 'wide':
+        view = f'scale={W}:{WIDE_H}:flags=lanczos,pad={W}:{H}:0:{WIDE_TOP}'
+    else:
+        # Recorta na resolução da gravação: de um original 4K, o quadro final é reduzido, nunca ampliado.
+        view = (f"crop='trunc(iw*{reframe.CROP_W}/{reframe.SOURCE_W}/2)*2':ih:"
+                f"x='({reframe.expression(clip['crop']['keyframes'], x['in'])})*iw/{reframe.SOURCE_W}':y=0,scale={W}:{VIDEO_H}:flags=lanczos,pad={W}:{H}:0:0")
+    graph = (f'[0:v]setpts=PTS-STARTPTS,fps={c.FPS},{view}:color=0x0F1012,setsar=1[cam];'
+             f'[1:v]{c.STILL}[shade];[cam][shade]overlay=0:0:shortest=1[base];')
+    layers = block_layers(clip, timeline)
+    for name, items in (('art', [i for i in clip['insertions'] if i['layout'] == 'center']), ('note', clip['notes'])):
         for item in items:
             a, b = timeline.span(item)
-            if a < begin + seconds and b > begin:
-                layers.append((f'{name}-{item["id"]}.png', a, b - a, item.get('fadeSeconds', CAPTION_FADE)))
+            layers.append((f'{name}-{item["id"]}.png', a, b - a, item.get('fadeSeconds', CAPTION_FADE)))
+    layers = [x for x in layers if x[1] < begin + seconds and x[1] + x[2] > begin]
     base = 'base'
-    for i, (_, start, length, fade) in enumerate(layers, 1):
-        graph += long.layer(i, f'l{i}', begin, start, length, fade)
+    for i, (_, start, length, fade) in enumerate(layers, 2):
+        graph += long.layer(i, f'l{i}', begin + 1, start + 1, length, fade)  # +1: o fade não aceita início negativo
         graph += f'[{base}][l{i}]overlay=0:0:shortest=1[o{i}];'
         base = f'o{i}'
     graph += (f'[{base}]setpts=PTS+{begin:.6f}/TB,ass=filename=captions.ass:fontsdir=../../fonts,'
               f'setpts=PTS-{begin:.6f}/TB,{c.COLOR}[v]')
-    return graph, [name for name, *_ in layers]
+    return graph, ['shade.png', *(name for name, *_ in layers)]
 
 
 # --- Etapas ----------------------------------------------------------------
@@ -471,9 +536,6 @@ class Shorts:
 
     def prepare(self, clip):
         folder, timeline = self.folder(clip), Timeline(clip)
-        last = folder / 'last-source.png'
-        c.run(self.runner, c.FFMPEG + ['-ss', timeline.ranges[-1]['out'] - 1 / c.FPS, '-i', self.source,
-                                       '-frames:v', '1', '-vf', 'scale=1920:1080', last], f'{clip["id"]}: último quadro')
         cues = self.captions(clip)
         for problem in split_words(self.words(clip), timeline):
             print(f'  conferir: um corte pode partir a palavra {problem}')
@@ -481,11 +543,15 @@ class Shorts:
             path = self.root / 'assets' / item['assets'][0]
             require(path.is_file(), f'insertions/{item["id"]}: arte não encontrada: {path}')
             art_plate(item, path, folder / f'art-{item["id"]}.png')
+            if item['layout'] == 'full':
+                split_block(folder, f'art-{item["id"]}')
         for note in clip['notes']:
-            long.note_plate(note['text'], folder / f'note-{note["id"]}.png', (W, H), CAPTION_SIZE, 780, 1300)
-        make_header(self.manifest, clip, folder / 'header.png')
-        make_cta(self.manifest, clip, last, folder / 'cta.png')
-        write_ass(folder / 'captions.ass', cues, caption_font())
+            long.note_plate(note['text'], folder / f'note-{note["id"]}.png', (W, H), NOTE_SIZE, 780, NOTE_CENTER_Y)
+        make_header(self.manifest, clip, self.root / 'assets', folder / 'header.png')
+        split_block(folder, 'header')
+        make_shade(folder / 'shade.png')
+        make_question(self.manifest, clip, folder)
+        write_ass(folder / 'captions.ass', cues)
         c.write_sidecars(folder / 'captions', cues)
         fonts = self.root / 'fonts'
         fonts.mkdir(exist_ok=True)
@@ -494,8 +560,8 @@ class Shorts:
                  'after': 'depois da estreia; confirmar a publicação da review antes de postar'}.get(clip.get('phase'), 'independente')
         (folder / 'publishing.md').write_text(
             f'# {clip["id"]}\n\nFase: {phase}. Nenhum upload ou agendamento realizado.\n\n'
-            f'## YouTube Shorts\n\nTítulo: {clip["title"]}\n\n{clip["description"]}\n\n'
-            f'## Instagram Reels\n\n{clip["reels"]}\n\n## TikTok\n\n{clip["tiktok"]}\n', encoding='utf-8')
+            f'## YouTube Shorts\n\nTítulo: {clip["title"]}\n\n{clip["description"]}\n'
+            + ''.join(f'\n## {name}\n\n{clip[field]}\n' for field, name in (('reels', 'Instagram Reels'), ('tiktok', 'TikTok')) if field in clip), encoding='utf-8')
         print(f'{clip["id"]}: {timeline.duration + POST_ROLL:.2f} s, {len(timeline.ranges)} trecho(s), {len(cues)} legendas')
 
     def render_speech(self, clip):
@@ -514,16 +580,20 @@ class Shorts:
             targets.append(target)
             if target.exists():
                 continue
-            seconds = x['frames'] / c.FPS + .5
-            # Lê um pouco além do trecho e limita por quadros, para não faltar o último.
-            args = ['-ss', f'{x["in"]:.6f}', '-t', f'{seconds:.6f}', '-i', self.source]
-            for name in plates:
-                args += ['-loop', '1', '-framerate', c.FPS, '-t', f'{seconds:.6f}', '-threads', '1', '-i', name]
+            args = self.range_inputs(x, plates)
             partial = target.with_name(target.stem + '.partial.mp4')
             c.run(self.runner, c.FFMPEG + args + ['-filter_complex', graph, '-map', '[v]', '-an', '-frames:v',
                                                   x['frames'], *c.H264, partial], f'{clip["id"]}: trecho {i}/{len(timeline.ranges)}')
             os.replace(partial, target)
         return targets
+
+    def range_inputs(self, x, plates):
+        """Lê um pouco além do trecho; quem chama limita por quadros, para não faltar o último."""
+        seconds = x['frames'] / c.FPS + .5
+        args = ['-ss', f'{x["in"]:.6f}', '-t', f'{seconds:.6f}', '-i', self.source]
+        for name in plates:
+            args += ['-threads', '1', '-i', name]
+        return args
 
     def speech_audio(self, clip, target, rate=48000, channels=2, fade=JOIN_FADE):
         """Junta a fala dos trechos; um fade de 10 ms em cada emenda evita estalo."""
@@ -554,8 +624,31 @@ class Shorts:
             print(f'  volume: o pico limita o ganho a {allowed:.1f} dB; o alvo pedia {wanted:.1f} dB')
         return round(min(wanted, allowed), 2)
 
+    def level(self, wav):
+        """Com "limiter", chega ao volume pedido segurando só os picos; sem ele, o ganho é fixo.
+        Devolve o ganho que falta aplicar, o arquivo de voz e o ganho total."""
+        audio = self.manifest.get('audio', {})
+        if not audio.get('limiter'):
+            gain = self.gain(wav)
+            return gain, wav, gain
+        ceiling, target = audio.get('truePeakDbtp', -1.5) - .5, wav.with_name('speech-level.wav')
+        measured = c.measure_loudness(self.runner, wav)
+        gain = audio['targetLufs'] - measured['integratedLufs']
+        for _ in range(3):
+            require(gain + measured['truePeakDbtp'] - ceiling <= LIMITER_MAX,
+                    f'audio: chegar a {audio["targetLufs"]} LUFS exige segurar os picos demais; use um alvo mais baixo.')
+            # Em 192 kHz o limitador enxerga os picos entre amostras.
+            c.run(self.runner, c.FFMPEG + ['-i', wav, '-af', f'volume={gain:.2f}dB,aresample=192000,'
+                                           f'alimiter=limit={10 ** (ceiling / 20):.4f}:attack=5:release=80:level=0:latency=1,aresample=48000',
+                                           '-c:a', 'pcm_s16le', target], 'volume da voz')
+            missing = audio['targetLufs'] - c.measure_loudness(self.runner, target)['integratedLufs']
+            if abs(missing) < .3:
+                break
+            gain += missing
+        return 0.0, target, round(gain, 2)
+
     def frame(self, video, seconds, target):
-        c.run(self.runner, c.FFMPEG + ['-ss', seconds, '-i', video, '-frames:v', '1', target], f'quadro em {seconds:.2f} s')
+        c.run(self.runner, c.FFMPEG + ['-ss', seconds, '-i', video, '-frames:v', '1', '-q:v', '2', target], f'quadro em {seconds:.2f} s')
 
     def reframe(self, clip):
         """Propõe o recorte e desenha a janela sobre quadros reais; só vale depois de copiado para shorts.json."""
@@ -609,9 +702,25 @@ class Shorts:
             path = folder / f'frame-{i:02}.jpg'
             self.frame(videos[index], max(0, t - timeline.ranges[index]['begin']), path)
             images.append((path, f'{label} {t:.2f} s'))
-        images.append((self.folder(clip) / 'cta.png', 'encerramento'))
+        closing = self.render_closing(clip, videos)
+        for t in (.2, 1.2, 4):
+            path = folder / f'closing-{t}.jpg'
+            self.frame(closing, t, path)
+            images.append((path, f'encerramento +{t} s'))
         c.contact_sheet(images, folder / 'contact-sheet.jpg')
         print(f'Prévia: {folder / "contact-sheet.jpg"}. O render reaproveita estes trechos.')
+
+    def render_closing(self, clip, speech):
+        folder, work = self.folder(clip), self.work(clip)
+        brand, last, target = c.media_root() / '_marca' / CLOSING, work / 'last.png', work / 'closing.mp4'
+        require(brand.is_file(), f'Encerramento não encontrado: {brand}. Rode npm run brand -- short.')
+        c.run(self.runner, c.FFMPEG + ['-sseof', '-0.2', '-i', speech[-1], '-update', '1', last], f'{clip["id"]}: último quadro')
+        lines = sorted(folder.glob('question-*.png'))
+        inputs = [x for path in (last, *lines) for x in ('-threads', '1', '-i', path)]
+        c.run(self.runner, c.FFMPEG + ['-threads', '1', '-i', brand, *inputs, '-filter_complex', closing_graph(len(lines)),
+                                       '-map', '[v]', '-an', '-frames:v', round(POST_ROLL * c.FPS), *c.H264, target],
+              f'{clip["id"]}: encerramento')
+        return target
 
     def render(self, clip):
         require(clip['approval'] == 'approved', f'{clip["id"]} ainda não está aprovado em shorts.json.')
@@ -619,22 +728,27 @@ class Shorts:
         require(not output.exists(), f'{output} já existe. Use outro slug para uma nova versão.')
         self.delivery.mkdir(parents=True, exist_ok=True)
         c.require_free_disk(self.delivery, 3)
+        if clip['crop'] != 'wide':
+            quality.warn_small_source(self.runner, self.source, VIDEO_H)
         self.prepare(clip)
         folder, duration, work = self.folder(clip), Timeline(clip).duration, self.work(clip)
         speech = self.render_speech(clip)
-        end, joined, partial, wav = (work / n for n in ('cta.mp4', 'joined.mp4', 'final.mp4', 'speech.wav'))
-        c.run(self.runner, c.FFMPEG + ['-loop', '1', '-framerate', c.FPS, '-threads', '1', '-i', folder / 'cta.png',
-                                       '-vf', c.COLOR, '-an', '-frames:v', POST_ROLL * c.FPS, *c.H264, end],
-              f'{clip["id"]}: encerramento')
+        joined, partial, wav = (work / n for n in ('joined.mp4', 'final.mp4', 'speech.wav'))
+        end = self.render_closing(clip, speech)
         c.join_videos(self.runner, [*speech, end], work / 'concat.txt', joined)
         total = duration + POST_ROLL
         self.speech_audio(clip, wav)
-        gain = self.gain(wav)
-        c.write_json(folder / 'audio.json', {'gainDb': gain})
-        audio = f'volume={gain}dB,apad=whole_dur={total:.6f},atrim=duration={total:.6f}'
-        c.run(self.runner, c.FFMPEG + ['-i', joined, '-i', wav,
-                                       '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-af', audio, '-c:a', 'aac',
-                                       '-b:a', '192k', '-ar', '48000', '-ac', '2', '-movflags', '+faststart', partial],
+        gain, voice, applied = self.level(wav)
+        c.write_json(folder / 'audio.json', {'gainDb': applied, 'limiter': voice != wav})
+        # A música acompanha o volume da voz: foi mixada para uma fala em -18 LUFS.
+        music = self.manifest.get('audio', {}).get('targetLufs', -18) + 18 if voice != wav else 0
+        # A música da marca só começa depois da fala, com entrada e saída suaves já prontas na peça.
+        audio = (f'[1:a]volume={gain}dB,apad=whole_dur={total:.6f}[speech];'
+                 f'[2:a]aresample=48000,volume={music}dB,adelay={round(duration * 48000)}S:all=1[music];'
+                 f'[speech][music]amix=inputs=2:normalize=0:duration=first,atrim=duration={total:.6f}[a]')
+        c.run(self.runner, c.FFMPEG + ['-i', joined, '-i', voice, '-vn', '-i', c.media_root() / '_marca' / CLOSING,
+                                       '-filter_complex', audio, '-map', '0:v:0', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac',
+                                       '-b:a', '320k', '-ar', '48000', '-ac', '2', '-movflags', '+faststart', partial],
               f'{clip["id"]}: áudio e entrega')
         os.replace(partial, output)
         for suffix in ('srt', 'vtt'):
@@ -649,7 +763,7 @@ class Shorts:
         folder.mkdir(exist_ok=True)
         c.export_qa(self.runner, output, folder / 'export.json')
         times = {(cue['startMs'] + cue['endMs']) / 2000: 'legenda' for cue in self.captions(clip)} | self.moments(clip)
-        times |= {duration + .1: 'encerramento', duration + 2: 'encerramento'}
+        times |= {duration + .1: 'encerramento', duration + 1.2: 'encerramento', duration + 4: 'encerramento'}
         frames = []
         for i, t in enumerate(sorted(times)):
             path = folder / f'sample-{i:02}.jpg'
@@ -657,17 +771,44 @@ class Shorts:
             frames.append((path, f'{times[t]} {t:.2f} s'))
         c.contact_sheet(frames, folder / 'contact-sheet.jpg')
         self.speech_audio(clip, folder / 'reference.wav', 16000, 1, fade=0)
-        gain = c.read_json(self.folder(clip) / 'audio.json')['gainDb']
-        report = compare_audio(self.runner, duration, output, folder, gain)
+        audio = c.read_json(self.folder(clip) / 'audio.json')
+        report = compare_audio(self.runner, duration, output, folder, audio['gainDb'], audio['limiter'])
         report.update(id=clip['id'], loudness=c.measure_loudness(self.runner, output),
                       manualListening='pendente', windowsPlayer='pendente')
         c.write_json(folder / 'audio.json', report)
+        self.check_quality(clip, output, folder)
+        self.check_speech(clip, folder)
         require(report['passed'], f'{clip["id"]}: o áudio não corresponde ao master; veja {folder / "audio.json"}')
         print(f'{clip["id"]}: validação técnica aprovada; conferir {folder / "contact-sheet.jpg"} e ouvir o áudio.')
 
+    def check_quality(self, clip, output, folder):
+        timeline = Timeline(clip)
+        os.chdir(self.folder(clip))
+        ranges, samples = timeline.ranges, []
+        for i in sorted({0, len(ranges) // 2, len(ranges) - 1}):
+            graph, plates = range_graph(clip, timeline, ranges[i])
+            index = ranges[i]['frames'] // 2
+            samples.append((f'trecho {i + 1}', self.range_inputs(ranges[i], plates), graph, index,
+                            round(ranges[i]['begin'] * c.FPS) + index))
+        quality.check(self.runner, output, (W, H), samples, '640:640:220:200', folder)
 
-def compare_audio(runner, duration, output, folder, expected_gain=0.0):
-    """Confere conteúdo, atraso e ganho contra a fala do master, e silêncio no encerramento."""
+    def check_speech(self, clip, folder):
+        """Transcreve o arquivo pronto e compara com a legenda; diferenças são para conferir de ouvido."""
+        with wave.open(str(folder / 'delivery.wav'), 'rb') as source, wave.open(str(folder / 'speech.wav'), 'wb') as target:
+            target.setparams(source.getparams())
+            target.writeframes(source.readframes(round(Timeline(clip).duration * 16000)))
+        heard = [c.bare(w['word']) for s in c.transcribe(self.runner, folder / 'speech.wav') for w in s['words']]
+        written = [c.bare(w) for cue in self.captions(clip) for w in cue['text'].split()]
+        match = difflib.SequenceMatcher(None, written, heard, autojunk=False)
+        differences = [{'caption': ' '.join(written[a:b]), 'heard': ' '.join(heard[x:y])}
+                       for tag, a, b, x, y in match.get_opcodes() if tag != 'equal']
+        c.write_json(folder / 'captions.json', {'similarity': round(match.ratio(), 3), 'differences': differences})
+        print(f'  legenda e fala: {match.ratio():.0%} iguais'
+              + ''.join(f'\n    conferir: legenda "{x["caption"]}", ouvido "{x["heard"]}"' for x in differences))
+
+
+def compare_audio(runner, duration, output, folder, expected_gain=0.0, limited=False):
+    """Confere conteúdo, atraso e ganho contra a fala da gravação, e a música do encerramento abaixo da voz."""
     import numpy as np
 
     def read(path):
@@ -684,9 +825,12 @@ def compare_audio(runner, duration, output, folder, expected_gain=0.0):
     coefficient = float(np.corrcoef(a, b)[0, 1])
     gain = float(20 * np.log10(np.sqrt(np.mean(b ** 2)) / np.sqrt(np.mean(a ** 2))))
     tail = delivery[round((duration + .15) * 16000):]
-    silence = float(np.max(np.abs(tail))) if len(tail) else 1.0
-    return {'correlation': coefficient, 'lagMs': lag / 16, 'gainDb': gain, 'expectedGainDb': expected_gain, 'ctaPeak': silence,
-            'passed': coefficient > .98 and abs(lag / 16) < 10 and abs(gain - expected_gain) < .5 and silence < .001}
+    level = lambda x: round(float(20 * np.log10(max(1e-6, np.sqrt(np.mean(x ** 2))))), 1)  # noqa: E731
+    voice, music = level(b), level(tail)
+    return {'correlation': coefficient, 'lagMs': lag / 16, 'gainDb': gain, 'expectedGainDb': expected_gain, 'speechDb': voice, 'closingDb': music,
+            # O limitador reduz só os picos: o ganho médio fica um pouco abaixo do pedido.
+            'limiter': limited, 'passed': coefficient > (.95 if limited else .98) and abs(lag / 16) < 10
+            and (-2.5 if limited else -.5) < gain - expected_gain < .5 and -50 < music < voice + 1}
 
 
 def main():

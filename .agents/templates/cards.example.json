@@ -2,6 +2,12 @@
   "cards": [
     { "id": "top-5", "type": "ranking", "position": 5, "item": { "title": "Nome da obra", "detail": "Editora", "cover": "capa-obra.jpg" } },
     { "id": "resumo", "type": "recap", "heading": "TOP 5", "items": [{ "title": "Obra 1" }, { "title": "Obra 2" }, { "title": "Obra 3" }, { "title": "Obra 4" }, { "title": "Obra 5" }] },
-    { "id": "manga-anime", "type": "comparison", "heading": "Nome da obra", "left": { "title": "Mangá", "detail": "Editora" }, "right": { "title": "Anime", "detail": "Estúdio" } }
+    { "id": "manga-anime", "type": "comparison", "heading": "Nome da obra", "left": { "title": "Mangá", "detail": "Editora" }, "right": { "title": "Anime", "detail": "Estúdio" } },
+    { "id": "ficha-obra", "type": "info", "item": { "title": "Nome da obra", "detail": "Autoria", "cover": "capa-obra.jpg" }, "fields": [
+      { "label": "Preço de capa", "value": "R$ 00,00", "source": "https://pagina-consultada", "checkedAt": "2026-01-31" },
+      { "label": "Editora", "value": "Editora", "source": "https://pagina-consultada", "checkedAt": "2026-01-31" },
+      { "label": "No Brasil desde", "value": "Mês de 0000", "source": "https://pagina-consultada", "checkedAt": "2026-01-31" },
+      { "label": "Volumes", "value": "0 no Brasil", "source": "https://pagina-consultada", "checkedAt": "2026-01-31" }
+    ] }
   ]
 }

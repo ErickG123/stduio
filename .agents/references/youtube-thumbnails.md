@@ -28,12 +28,19 @@ Referência em 1280×720:
 - Foto ocupa a área restante, com a obra principal reconhecível. Pode adaptar o enquadramento ao número de livros sem trocar a hierarquia visual.
 - Não trocar o enquadramento, redesenhar a logo, alterar a arte das capas ou gerar novamente elementos fiéis quando a composição de referência já estiver disponível. Para correções textuais, preservar o restante da arte e recompor apenas o bloco tipográfico.
 
+## Variante para Top 5 (estilo aceito por Erick em 26/12/2026)
+
+- `"style": "ranking"`: duas linhas de título muito maiores (150 e 104 px) e secundário de 62 px, porque a foto divide a atenção entre várias capas. Logo, paleta, fonte e filete são os mesmos.
+- `"hidden"`: os 4 cantos do livro do primeiro lugar, em 1280x720. O comando cobre o livro com uma silhueta escura, contorno vermelho e "#1". Na gravação, deixar esse livro na frente dos outros.
+- O canto inferior direito fica livre: o YouTube mostra ali a duração do vídeo.
+
 ## Textos por conteúdo
 
 | Conteúdo | Primeira linha | Segunda linha | Secundário |
 |---|---|---|---|
 | Review e curiosidades do Yuri Verde | YURI | VERDE | REVIEW + / CURIOSIDADES |
 | Haul de novembro e dezembro | MANGÁ | HAUL | NOV + DEZ |
+| Top 5 do ano, com `"style": "ranking"` | TOP 5 | DE 2026 | MINHAS / COMPRAS |
 | O Melhor Engenheiro do Mundo — Review + Curiosidades | O MELHOR / ENGENHEIRO / DO MUNDO | — | REVIEW + / CURIOSIDADES / VOLUME 1 |
 
 Variar o assunto e os livros; manter logo, paleta, tipografia, hierarquia e tratamento de fundo. Não usar uma direção visual diferente para cada vídeo. Não adicionar notas, opiniões, chamadas, rostos ou acontecimentos não fornecidos pelo criador.

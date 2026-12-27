@@ -2,7 +2,7 @@
 
 ## Identidade
 
-Mangá Atlas Studio produz conteúdo em português brasileiro para YouTube, YouTube Shorts, Instagram Reels e TikTok. O Codex é o agente principal de produção; React, TypeScript strict e Remotion compõem o pipeline. Priorize conteúdo original, clareza editorial, voz do criador e consistência visual.
+Mangá Atlas Studio produz conteúdo em português brasileiro para YouTube e YouTube Shorts; Reels e TikTok ficam para depois, quando Erick pedir. O Codex é o agente principal de produção; React, TypeScript strict e Remotion compõem o pipeline. Priorize conteúdo original, clareza editorial, voz do criador e consistência visual.
 
 ## Desenvolvimento
 

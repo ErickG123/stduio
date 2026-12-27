@@ -9,6 +9,7 @@
     "footage:contact-sheets": "node scripts/make-contact-sheets.mjs",
     "footage:inspect-audio": "node scripts/inspect-audio.mjs",
     "manifest:check": "node scripts/check-projects.mjs && python -B scripts/pipeline/check.py",
+    "ingest": "python -B scripts/pipeline/ingest.py",
     "long": "python -B scripts/pipeline/long.py",
     "analyze": "python -B scripts/pipeline/analyze.py",
     "shorts": "python -B scripts/pipeline/shorts.py",

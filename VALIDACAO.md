@@ -5,13 +5,14 @@
 - Garantir que os arquivos de `references` não entram nas composições publicadas.
 - Validar JSON de package e manifestos.
 - Confirmar que importações ficaram em `public/footage/<id>` e não alteraram os originais.
-- Confirmar que `references/` não entra nas composições publicadas.
 
 ## Check 1 — Build
 ```powershell
 npm install
 npm run typecheck
 npm run manifest:check
+npm test
+npm run test:pipeline
 npm run list
 ```
 

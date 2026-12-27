@@ -1,11 +1,11 @@
-"""Reenquadramento 4:3 para Shorts gravados de cima: acompanha livros e mãos, não rostos.
+"""Recorte quase quadrado para Shorts gravados de cima: acompanha livros e mãos, não rostos.
 
-O recorte tem altura total e largura 1440 em 1920x1080; só a posição horizontal muda.
+O recorte tem altura total e largura 897 em 1920x1080; só a posição horizontal muda.
 """
 import common as c
 
 SOURCE_W, SOURCE_H = 1920, 1080
-CROP_W = 1440
+CROP_W = 897  # 1080 x 1300 no Short
 MAX_X = SOURCE_W - CROP_W
 SAMPLE_FPS = 2
 SAMPLE = (192, 108)

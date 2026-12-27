@@ -1,6 +1,6 @@
 ---
 name: youtube-publishing
-description: Prepare accurate YouTube, Shorts, Reels and TikTok metadata without publishing automatically.
+description: Prepare accurate YouTube and Shorts metadata without publishing automatically.
 ---
 
 # Publishing preparation
@@ -9,9 +9,12 @@ Use for title, description, chapters, hashtags, CTA and platform checklist prepa
 
 - Read `.agents/references/editorial-guidelines.md`, `.agents/references/video-formats.md` and the approved final manifest.
 - Use only verified work details, dates, source links and platform URLs. Do not invent clickable links or claim a YouTube related-video link was configured offline.
-- Prepare platform-specific copy and no more than five hashtags for Mangá Atlas.
-- Em `shorts.json`, escreva um texto por plataforma, sempre com fatos ditos no vídeo:
+- Use no more than five hashtags for Mangá Atlas.
+- No longo, escreva `chapters` e `publishing` (`title`, `description`, `pinnedComment`) em `edit.json` e rode `npm run long -- <id> publishing`. Os capítulos usam tempos da gravação e saem em `publishing.md` já com cortes e intro. O YouTube exige ao menos 3, o primeiro em 0:00 e 10 s em cada.
+- Preço na descrição segue a mesma regra da tela: preço de capa, com o mês da consulta.
+- Em `shorts.json`, escreva os textos só com fatos ditos no vídeo:
   - YouTube (`title`, `description`): obra e tema no título, até 100 caracteres; a descrição cita a review completa quando `phase` permitir.
+  - Por enquanto os Shorts são só para o YouTube (decisão de Erick, 26/12/2026). Escreva `reels` e `tiktok` apenas quando Erick pedir.
   - Reels (`reels`): a primeira frase precisa funcionar sozinha, porque o resto fica escondido; termine com uma pergunta.
   - TikTok (`tiktok`): uma ou duas frases em tom de conversa, com o nome da obra para a busca.
   - No máximo 5 hashtags por plataforma. Não escreva "link na descrição" em Reels ou TikTok.

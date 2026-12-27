@@ -1,7 +1,7 @@
 """Vídeo horizontal 16:9 a partir de projects/<id>/edit.json.
 
-Uso: python scripts/pipeline/long.py <projeto> check|transcribe|plates|captions|preview|render|qa|clean
-                                     [--event id]
+Uso: python scripts/pipeline/long.py <projeto> check|transcribe|plates|captions|publishing|preview|
+                                     render|qa|clean [--event id]
 Cada trecho renderizado fica guardado em disco e só é refeito quando algo dele muda. Uma revisão
 altera edit.json e a versão; não precisa de um novo script. A gravação original é somente lida.
 """
@@ -13,11 +13,13 @@ import re
 import sys
 
 import common as c
+import quality
 from common import require
 
 W, H = 1920, 1080
 RAIL = {'x': 416, 'panel': 392, 'y': 117}
 CAPTION_FADE = .12
+RAIL_RED = (202, 0, 36, 255)  # vermelho da lateral dos vídeos publicados
 LAYOUTS = ('rail', 'center', 'full')
 # Peças fixas do canal (npm run brand), ligadas por "intro": true e "endScreen": true em edit.json.
 BRAND_PIECES = {'intro': 'intro.mp4', 'endScreen': 'tela-final.mp4'}
@@ -66,6 +68,13 @@ def validate(manifest):
     for key in BRAND_PIECES:
         require(isinstance(manifest.setdefault(key, False), bool), f'{key} deve ser true ou false.')
     timeline = Timeline(manifest)
+    if 'introAt' in manifest:
+        at = manifest['introAt']
+        require(manifest['intro'] and c.is_time(at) and at < timeline.end, 'introAt exige "intro": true e um tempo da gravação.')
+        manifest['introAt'] = at = snap(at)
+        require(0 < timeline.out(at) < timeline.duration, 'introAt precisa deixar um gancho antes da intro e conteúdo depois.')
+        require(not any(i['sourceIn'] < at < i['sourceOut'] for i in inserts + notes), 'introAt cai no meio de uma arte ou correção.')
+    validate_publishing(manifest, timeline)
     for item in inserts:
         length = timeline.out(item['sourceOut']) - timeline.out(item['sourceIn'])
         require(length > 2 * item['fadeSeconds'], f'insertions/{item["id"]}: curta demais para os fades ({length:.2f} s).')
@@ -73,6 +82,25 @@ def validate(manifest):
         require(timeline.out(note['sourceOut']) - timeline.out(note['sourceIn']) > 2 * CAPTION_FADE,
                 f'notes/{note["id"]}: curta demais para os fades.')
     return manifest
+
+
+def validate_publishing(manifest, timeline):
+    """Textos e capítulos são opcionais até a publicação; quando existem, respeitam os limites do YouTube."""
+    chapters = manifest.setdefault('chapters', [])
+    for item in chapters:
+        require(isinstance(item, dict) and isinstance(item.get('title'), str) and item['title'].strip()
+                and c.is_time(item.get('sourceIn')) and item['sourceIn'] < timeline.end,
+                'chapters: cada capítulo precisa de title e sourceIn dentro da gravação.')
+    if chapters:
+        times = [timeline.out(item['sourceIn']) for item in chapters] + [timeline.duration]
+        require(len(chapters) >= 3, 'chapters: o YouTube exige ao menos 3 capítulos.')
+        require(all(b - a >= 10 for a, b in zip([0] + times[1:], times[1:])), 'chapters: use ordem crescente e ao menos 10 s em cada.')
+    texts = manifest.setdefault('publishing', {})
+    for field, limit in (('title', 100), ('description', 5000), ('pinnedComment', 5000)):
+        require(isinstance(texts.get(field, ''), str) and len(texts.get(field, '')) <= limit,
+                f'publishing.{field}: use texto com até {limit} caracteres.')
+    tags = {t.lower() for t in re.findall(r'#\w+', f'{texts.get("title", "")} {texts.get("description", "")}')}
+    require(len(tags) <= 5, f'publishing: {len(tags)} hashtags; use no máximo 5.')
 
 
 class Timeline:
@@ -96,8 +124,9 @@ class Timeline:
 
     def segments(self):
         inserts = self.manifest['insertions']
-        points = {0.0, self.end}
-        for a, b in self.cuts + [(i['sourceIn'], i['sourceOut']) for i in inserts]:
+        # As correções também dividem: revisar uma palavra não refaz minutos de vídeo.
+        points = {0.0, self.end, self.manifest.get('introAt', 0.0)}
+        for a, b in self.cuts + [(i['sourceIn'], i['sourceOut']) for i in inserts + self.manifest['notes']]:
             points |= {t for t in (a, b) if 0 < t < self.end}
         points, result = sorted(points), []
         for a, b in zip(points, points[1:]):
@@ -131,8 +160,8 @@ def rail_plate(paths, label, target):
     plate = Image.new('RGBA', (W, H), c.DARK)
     draw = ImageDraw.Draw(plate)
     width = RAIL['panel']
-    draw.rectangle((0, 40, width, 44), fill=c.RED)
-    draw.rectangle((0, 1036, width, 1040), fill=c.RED)
+    draw.rectangle((0, 40, width, 44), fill=RAIL_RED)
+    draw.rectangle((0, 1036, width, 1040), fill=RAIL_RED)
     size = next((s for s in range(28, 17, -1) if font(s).getlength(label) <= width - 32), None)
     require(size, f'Título da lateral longo demais: "{label}".')
     left, _, right, _ = draw.textbbox((0, 0), label, font=font(size))
@@ -199,7 +228,7 @@ def note_plate(text, target, canvas=(W, H), size=54, widest=W - 192, center_y=86
 
 def layer(index, name, offset, start, length, fade):
     """Arte com fade ligado ao evento completo, mesmo quando um corte divide o evento em trechos."""
-    return (f'[{index}:v]format=rgba,setpts=PTS+{offset:.6f}/TB,'
+    return (f'[{index}:v]{c.STILL},setpts=PTS+{offset:.6f}/TB,'
             f'fade=t=in:st={start:.6f}:d={fade}:alpha=1,'
             f'fade=t=out:st={start + length - fade - 1 / c.FPS:.6f}:d={fade}:alpha=1,setpts=PTS-{offset:.6f}/TB[{name}];')
 
@@ -333,6 +362,21 @@ class Long:
                                        '-c:a', 'pcm_s16le', '-ar', '48000', '-ac', '2', part], f'áudio {key}')
         return part
 
+    @property
+    def hook(self):
+        """Instante da edição em que a intro entra; 0 quando ela abre o vídeo."""
+        return self.timeline.out(self.manifest['introAt']) if 'introAt' in self.manifest else 0.0
+
+    def final(self, t):
+        """Tempo da edição para o vídeo entregue, contando a intro."""
+        return t + (self.brand_seconds('intro') if t >= self.hook - 1e-6 else 0)
+
+    def with_brand(self, segments, parts, piece):
+        """Coloca a intro no início ou depois do gancho, e a tela final no fim."""
+        index = sum(self.timeline.out(s['sourceIn']) < self.hook - 1e-6 for s in segments)
+        intro = [piece('intro')] if self.manifest['intro'] else []
+        return [*parts[:index], *intro, *parts[index:], *([piece('endScreen')] if self.manifest['endScreen'] else [])]
+
     def assets(self, event):
         paths = [self.root / 'assets' / a for a in event['assets']]
         for path in paths:
@@ -363,16 +407,32 @@ class Long:
             digest.update(plate.read_bytes())
         return self.work / f'seg-{digest.hexdigest()[:20]}.mp4'
 
+    def segment_inputs(self, segment):
+        # Meio segundo extra evita faltar o último quadro; -frames:v define o tamanho exato.
+        seconds = segment['frames'] / c.FPS + .5
+        args = ['-ss', f'{segment["sourceIn"]:.6f}', '-t', f'{seconds:.6f}', '-i', self.source]
+        for plate in self.segment_plates(segment):
+            args += ['-threads', '1', '-i', plate]
+        return args
+
+    def check_quality(self, folder):
+        """Até 6 trechos, com preferência pelos que têm arte ou correção."""
+        segments = self.timeline.segments()
+        chosen = sorted(segments, key=lambda s: not (s['event'] or s['notes']))[:4] + [segments[0], segments[-1]]
+        samples = []
+        for segment in {s['sourceIn']: s for s in chosen}.values():
+            index = min(segment['frames'] // 2, 60)
+            begin = self.final(self.timeline.out(segment['sourceIn']))
+            samples.append((f'trecho em {begin:.1f} s', self.segment_inputs(segment), segment_graph(segment, self.timeline),
+                            index, round(begin * c.FPS) + index))
+        quality.check(self.runner, self.output, (W, H), samples, '640:640:900:220', folder)
+
     def render_segment(self, segment, label):
         target = self.segment_path(segment)
         if target.exists():
             print(f'{label}: reaproveitado')
             return target
-        seconds = segment['frames'] / c.FPS
-        # Meio segundo extra evita faltar o último quadro; -frames:v define o tamanho exato.
-        args = ['-ss', f'{segment["sourceIn"]:.6f}', '-t', f'{seconds + .5:.6f}', '-i', self.source]
-        for plate in self.segment_plates(segment):
-            args += ['-loop', '1', '-framerate', c.FPS, '-t', f'{seconds + .5:.6f}', '-threads', '1', '-i', plate]
+        args = self.segment_inputs(segment)
         partial = target.with_name(target.stem + '.partial.mp4')
         c.run(self.runner, c.FFMPEG + args + ['-filter_complex', segment_graph(segment, self.timeline), '-map', '[v]',
                                               '-an', '-frames:v', segment['frames'], *c.H264, partial], label)
@@ -395,9 +455,12 @@ class Long:
         require(path.exists(), 'Rode transcribe antes de gerar as legendas.')
         words = c.apply_corrections(c.tokenize(c.read_json(path)),
                                     c.glossary_corrections() + self.manifest.get('corrections', []))
-        cues = group_words(map_words(words, self.timeline))
+        words, hook, cues = map_words(words, self.timeline), round(self.hook * 1000), []
         offset = round(self.brand_seconds('intro') * 1000)
-        cues = [{**q, 'startMs': q['startMs'] + offset, 'endMs': q['endMs'] + offset} for q in cues]
+        for q in group_words([w for w in words if w['start'] < self.hook]):
+            cues.append({**q, 'endMs': max(q['startMs'] + 1, min(q['endMs'], hook))})
+        for q in group_words([w for w in words if w['start'] >= self.hook]):
+            cues.append({**q, 'startMs': q['startMs'] + offset, 'endMs': q['endMs'] + offset})
         self.delivery.mkdir(parents=True, exist_ok=True)
         c.write_sidecars(self.delivery / self.name, cues)
         lines = [f'**[{c.stamp(x["startMs"], ".")}]** {x["text"].replace(chr(10), " ")}' for x in cues]
@@ -405,6 +468,21 @@ class Long:
             f'# Transcrição — {self.name}\n\nASR local com correções explícitas; revisar antes de publicar.\n\n'
             + '\n\n'.join(lines) + '\n', encoding='utf-8')
         print(f'{len(cues)} legendas em {self.delivery / self.name}.srt e .vtt')
+
+    def publishing(self):
+        """Título, descrição com capítulos no tempo do vídeo entregue e comentário fixado."""
+        texts = self.manifest['publishing']
+        lines = []
+        for i, item in enumerate(self.manifest['chapters']):
+            t = int(self.final(self.timeline.out(item['sourceIn']))) if i else 0
+            lines.append((f'{t // 3600}:{t // 60 % 60:02}' if t >= 3600 else f'{t // 60}') + f':{t % 60:02} {item["title"].strip()}')
+        description = '\n\n'.join(x for x in (texts.get('description', '').strip(), '\n'.join(lines)) if x)
+        require(len(description) <= 5000, 'A descrição com os capítulos passa de 5000 caracteres.')
+        target = self.root / 'publishing.md'
+        target.write_text(f'# {self.name}\n\nNenhum upload ou agendamento realizado.\n\n'
+                          f'## Título\n\n{texts.get("title") or "PENDENTE"}\n\n## Descrição\n\n{description or "PENDENTE"}\n\n'
+                          f'## Comentário fixado\n\n{texts.get("pinnedComment") or "PENDENTE"}\n', encoding='utf-8')
+        print(f'Textos em {target}; {len(lines)} capítulo(s)')
 
     def frame(self, video, seconds, target):
         c.run(self.runner, c.FFMPEG + ['-ss', f'{max(0, seconds):.6f}', '-i', video, '-frames:v', '1', '-vf', 'scale=960:540',
@@ -432,7 +510,7 @@ class Long:
         c.contact_sheet(images, folder / 'contact-sheet.jpg', columns=5)
         print(f'Prévia: {folder / "contact-sheet.jpg"}')
 
-    def render_audio(self, segments, before=(), after=()):
+    def render_audio(self, segments):
         cuts = {x['sourceIn']: x for x in self.manifest['cuts']} | {-x['sourceOut']: x for x in self.manifest['cuts']}
         gain = self.manifest.get('audio', {}).get('gainDb', 0)
         parts = []
@@ -454,7 +532,7 @@ class Long:
                                            '-map', '0:a:0', '-vn', '-af', ','.join(filters), '-c:a', 'pcm_s16le',
                                            '-ar', '48000', '-ac', '2', part], f'áudio {i + 1}/{len(segments)}')
             parts.append(part)
-        parts = [*before, *parts, *after]
+        parts = self.with_brand(segments, parts, self.brand_audio)
         c.write_concat(self.work / 'audio.txt', parts)
         target = self.work / 'audio.wav'
         c.run(self.runner, c.FFMPEG + ['-f', 'concat', '-safe', '0', '-i', self.work / 'audio.txt', '-c', 'copy',
@@ -480,21 +558,19 @@ class Long:
         require(not self.output.exists(), f'{self.output} já existe. Aumente version em edit.json.')
         self.prepare()
         segments = self.timeline.segments()
-        # Pior caso do preset (30 Mb/s): trechos novos + junção + entrega.
+        # Pior caso do preset: trechos novos + junção + entrega.
         pending = sum(s['frames'] for s in segments if not self.segment_path(s).exists()) / c.FPS
         intro, ending = self.brand_seconds('intro'), self.brand_seconds('endScreen')
         total = intro + self.timeline.duration + ending
         require(not ending or total >= 25, 'O YouTube só aceita tela final em vídeos de pelo menos 25 segundos.')
-        c.require_free_disk(self.delivery, (pending + intro + ending + 2 * total) * 30e6 / 8 / 1024 ** 3 + 2)
+        c.require_free_disk(self.delivery, (pending + intro + ending + 2 * total) * c.MAX_MBPS * 1e6 / 8 / 1024 ** 3 + 2)
         videos = [self.render_segment(s, f'vídeo {i}/{len(segments)}') for i, s in enumerate(segments, 1)]
-        before = [k for k in ('intro',) if self.manifest[k]]
-        after = [k for k in ('endScreen',) if self.manifest[k]]
-        videos = [*map(self.brand_video, before), *videos, *map(self.brand_video, after)]
+        videos = self.with_brand(segments, videos, self.brand_video)
         joined, final = self.work / 'joined.mp4', self.work / 'final.mp4'
         c.join_videos(self.runner, videos, self.work / 'video.txt', joined)
-        audio, parts = self.render_audio(segments, [*map(self.brand_audio, before)], [*map(self.brand_audio, after)])
+        audio, parts = self.render_audio(segments)
         c.run(self.runner, c.FFMPEG + ['-i', joined, '-i', audio, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy',
-                                       '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', final], 'entrega')
+                                       '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', final], 'entrega')
         os.replace(final, self.output)
         for path in [joined, audio, *parts]:
             path.unlink()
@@ -502,7 +578,7 @@ class Long:
             'output': str(self.output), 'durationSeconds': total, 'introSeconds': intro, 'endScreenSeconds': ending,
             'resources': c.resources(self.runner),
             'segments': [{'sourceIn': s['sourceIn'], 'sourceOut': s['sourceOut'],
-                          'outputIn': intro + self.timeline.out(s['sourceIn']), 'event': s['event'] and s['event']['id'],
+                          'outputIn': self.final(self.timeline.out(s['sourceIn'])), 'event': s['event'] and s['event']['id'],
                           'notes': [n['id'] for n in s['notes']]} for s in segments]})
         print(f'ENTREGUE {self.output} ({total:.2f} s)')
 
@@ -516,15 +592,16 @@ class Long:
         total = body_end + ending
         times = {.5: 'início', total - .5: 'fim'}
         if intro:
-            times |= {intro - .05: 'intro', intro + .05: 'intro'}
+            times |= {self.hook + .5: 'intro', self.hook + intro - .05: 'intro', self.hook + intro + .05: 'intro'}
         if ending:
             times |= {body_end - .05: 'tela final', body_end + 1: 'tela final'}
         for event in self.manifest['insertions'] + self.manifest['notes']:
-            a, b = (intro + self.timeline.out(event[k]) for k in ('sourceIn', 'sourceOut'))
+            a = self.final(self.timeline.out(event['sourceIn']))
+            b = a + self.timeline.out(event['sourceOut']) - self.timeline.out(event['sourceIn'])
             times |= {a - .05: event['id'], a + .15: event['id'], (a + b) / 2: event['id'],
                       b - .15: event['id'], b + .05: event['id']}
         for cut in self.manifest['cuts']:
-            t = intro + self.timeline.out(cut['sourceIn'])
+            t = self.final(self.timeline.out(cut['sourceIn']))
             times |= {t - .05: f'corte {cut["id"]}', t + .05: f'corte {cut["id"]}'}
         images = []
         for i, t in enumerate(t for t in sorted(times) if 0 <= t < total):
@@ -534,6 +611,7 @@ class Long:
         c.contact_sheet(images, folder / 'contact-sheet.jpg', columns=5)
         c.write_json(folder / 'audio.json', {'loudness': c.measure_loudness(self.runner, self.output),
                                              'manualListening': 'pendente', 'windowsPlayer': 'pendente'})
+        self.check_quality(folder)
         print(f'Validação técnica aprovada; conferir {folder / "contact-sheet.jpg"} e ouvir as emendas.')
 
     def clean(self):
@@ -552,7 +630,7 @@ def main():
     c.utf8_output()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('project')
-    parser.add_argument('step', choices=['check', 'transcribe', 'plates', 'captions', 'preview', 'render', 'qa', 'clean'])
+    parser.add_argument('step', choices=['check', 'transcribe', 'plates', 'captions', 'publishing', 'preview', 'render', 'qa', 'clean'])
     parser.add_argument('--event', help='na prévia, somente esta inserção ou correção')
     args = parser.parse_args()
     video = Long(args.project)
@@ -560,7 +638,7 @@ def main():
         extras = ''.join(f' + {name}' for key, name in (('intro', 'intro'), ('endScreen', 'tela final')) if video.manifest[key])
         print(f'edit.json válido: {len(video.timeline.segments())} trechos, {video.timeline.duration:.2f} s de saída{extras}')
         return
-    if args.step != 'plates':
+    if args.step not in ('plates', 'publishing'):
         require(video.source.is_file(), f'Gravação não encontrada: {video.source}')
     if args.step == 'preview':
         video.preview(args.event)

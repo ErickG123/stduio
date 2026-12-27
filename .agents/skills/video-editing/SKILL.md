@@ -23,5 +23,5 @@ Use for long-form YouTube edits, unboxings and reviews with supplied media. Do n
 - Render a preview; inspect start, middle, end and cuts, and listen to the audio before finalizing.
 - Before a long render, validate a short target-resolution sample containing the actual cut/transition. A shared layout bug triggers inspection of all affected entries/exits, including adjacent cards. Central art fades over full-frame motion; lateral framing never appears as an intermediate frame. Apply the technical gate in `.agents/references/media-export-validation.md` after the visual gate.
 - Para masters horizontais 16:9 do YouTube, não queime legendas no render: entregue o vídeo limpo junto com transcrição `.md` revisável e captions sincronizadas `.srt`/`.vtt` para o painel Legendas do YouTube Studio.
-- Para cortes verticais Reels/Shorts, siga o padrão visual e o CTA final descritos em `.agents/references/caption-style-guide.md`.
+- Para Shorts, siga `long-video-to-shorts` e o layout em `.agents/references/editing-standard.md`.
 - Edits novos usam `projects/<id>/edit.json` e `npm run long -- <id> check|transcribe|plates|captions|preview|render|qa|clean`; veja `docs/architecture/pipeline.md`. Não crie um script de render por projeto. Antes dos cortes, use `video-analysis`; para o formato do conteúdo, `manga-unboxing-editor` ou `manga-review-editor`.

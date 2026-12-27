@@ -1,10 +1,12 @@
 {
   "schemaVersion": 1,
   "workTitle": "Nome completo da obra",
-  "source": "MA-ID-DO-LONGO/nome-do-master-v1.mp4",
+  "source": "MA-ID-DO-LONGO/source-original.mov",
+  "cover": "capa.png",
   "audio": {
-    "targetLufs": -18,
-    "truePeakDbtp": -1.5
+    "targetLufs": -14,
+    "truePeakDbtp": -1.5,
+    "limiter": true
   },
   "release": {
     "date": "00/00",
@@ -21,8 +23,6 @@
       "question": "Pergunta ligada\nao trecho?",
       "title": "Obra | Tema #Shorts",
       "description": "Descrição do YouTube, revisada.",
-      "reels": "Legenda própria do Reels.",
-      "tiktok": "Legenda própria do TikTok.",
       "cuts": [
         {
           "id": "pausa-01",
@@ -71,11 +71,10 @@
       ],
       "topic": "Tema que liga os dois momentos",
       "phase": "after",
+      "crop": "wide",
       "question": "Pergunta ligada\nao trecho?",
       "title": "Obra | Outro tema #Shorts",
       "description": "Outra descrição do YouTube.",
-      "reels": "Outra legenda do Reels.",
-      "tiktok": "Outra legenda do TikTok.",
       "approval": "proposed"
     }
   ]

@@ -4,4 +4,4 @@
 
 Roteiro: identifique tarefa e mídia → leia a skill correspondente e referência → consulte brief/manifesto → execute comandos de validação → registre decisões, pendências e evidências em relatório/status. Para editar mais de um domínio, use as skills específicas de edição, captions, identidade, áudio e QA sem duplicar regras do AGENTS.
 
-Validar descoberta/estrutura com `npm run agents:check`. Não publicar nem commitar automaticamente.
+Validar os manifestos com `npm run manifest:check`. Não publicar nem commitar automaticamente.

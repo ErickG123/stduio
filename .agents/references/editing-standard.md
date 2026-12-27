@@ -1,4 +1,4 @@
-# Padrão de edição — vídeos longos e Shorts/Reels
+# Padrão de edição — vídeos longos e Shorts
 
 Consolidado com decisões de produção do criador. Usar como ponto de partida nos próximos projetos; conteúdo, datas, duração, assets e autorizações pertencem a cada briefing. Masters e revisões visuais que deram origem ao padrão ficam nos projetos locais do estúdio, junto com referências e mockups; esses materiais não fazem parte do repositório público. Novos renders continuam sujeitos à revisão do criador.
 
@@ -25,21 +25,69 @@ Para edição/revisão de longos, aplicar [edit-review-protocol.md](edit-review-
 - Mostrar prévias de enquadramentos novos antes de um render longo. Conferir início, meio, fim e entrada/saída de cada inserção no MP4 renderizado.
 - Prints de playlists podem acompanhar a fala correspondente. Links entram na descrição apenas depois de verificação; não extrair ou tocar músicas de streaming sem licença/autorização.
 
-## Shorts/Reels 9:16
+### Medidas e tempos publicados
 
-- Formato de entrega 1080×1920. Preservar o assunto e a proporção; usar crop revisado e fundo desfocado/escuro quando isso mantiver capas e mãos visíveis.
+Medidos nos vídeos entregues (Hirayasumi v9, Yotsuba v10, Romance em Home Office). O fluxo atual foi comparado quadro a quadro com eles e repete o desenho. Tudo em 1920x1080.
+
+| Peça | Para que serve | Desenho | Tempo na tela |
+|---|---|---|---|
+| Barra lateral (`rail`) | capa de volume que Erick não tem, outra obra citada, anime ou live-action citado, cenário real | faixa de 392 px à esquerda, fundo (15,16,18), linhas vermelhas (202,0,36) em cima e embaixo, título curto em maiúsculas; câmera inteira em 1504x846; uma ou duas capas | 3,6 a 15,3 s |
+| Card central (`center`) | colagem de volumes, página de pré-venda, algo que precisa ser lido | arte de até 980x980, ou 1540x900 se for larga, cantos de 24 px e sombra; câmera inteira em movimento atrás | 6 a 13 s |
+| Correção de fala (`notes`) | palavra, nome ou ano dito errado | texto branco de 54 px, caixa preta translúcida, centro inferior; só o termo certo com asterisco, como `2025*` ou `leitor*` | 1,2 a 1,5 s para uma palavra; 3 a 5 s para nome ou frase |
+| Ficha do mangá (`info`) | preço, editora, lançamento, volumes | card no canto inferior esquerdo, variante para a barra lateral e vertical para Shorts | 6 a 8 s |
+
+- Capa de volume que Erick não tem recebe título que identifique o volume, como `VOLUMES 10 + 11`, para não parecer parte da coleção.
+- Correção não abre barra lateral nem reduz a câmera. Pode aparecer sobre uma barra que já esteja na tela. A redação é a aprovada por Erick e entra no instante da palavra errada.
+- Os tempos são referência: a fala e a leitura decidem.
+
+### Dados do mangá na tela
+
+- Todo valor precisa de `source` (página consultada) e `checkedAt` (data). O comando recusa a ficha sem isso. O que não for confirmado fica fora, sem estimativa.
+- Use o **preço de capa** da edição brasileira, nunca promoção de loja. Se ele variar por volume, diga qual: `R$ 46,90 (vol. 10)`. O card escreve o mês da consulta ao lado do rótulo.
+- Preço consultado há mais de 45 dias gera um aviso. Confira de novo no dia do render.
+- Valor que Erick pagou só entra se for dito ou informado por ele, com rótulo próprio, como `Paguei`.
+- Uma ficha por obra, de 3 a 6 dados. Se o livro estiver sendo mostrado de perto, use a variante da barra lateral, que não cobre a capa.
+
+## Shorts 9:16
+
+Por enquanto os Shorts são feitos só para o YouTube (decisão de Erick, 26/12/2026).
+
+### Layout aprovado (degradê, dezembro de 2026)
+
+Erick recusou o vídeo em faixa no meio com card sobre o livro, achou estranho o espaço da primeira versão da opção A e escolheu o degradê. Medidas em 1080x1920:
+
+| Área | Posição | Conteúdo |
+|---|---|---|
+| Vídeo | y 0 a 1300 | recorte da câmera que segue o livro |
+| Degradê | y 1110 a 1300 | do vídeo até o fundo (15,16,18); só fica opaco onde o vídeo acaba |
+| Legenda | centro em y 1306 | 58 px, até duas linhas, sem tarja, com sombra suave |
+| Painel | x 170 a 910, y 1398 a 1640 | capa ou número à esquerda; obra, traço vermelho e tema, ficha ou card |
+| Reservado | abaixo de y 1640 e à direita de x 910 | botões, nome do canal e título no YouTube |
+
+- **Enquadramento:** rostos, balões e título da capa acima de y 1110.
+- **Limite de baixo:** medido no YouTube em celular (dezembro de 2026), o nome do canal começa em y 1700 com título de uma linha. Erick pediu os textos o mais baixo possível; não descer além de y 1640.
+- O painel é fixo e só o conteúdo troca: o texto antigo sai antes de o novo entrar, e a capa igual fica parada. `cover` em `shorts.json` é a capa do estado normal.
+- **Ficha:** mesma família da horizontal, que Erick aprovou como padrão dos longos: capa, obra, autor (`detail`), traço vermelho, preço em destaque e até 2 outros dados. O volume do preço vai no rótulo (`Vol. 10`).
+- **Ranking:** número branco em quadro vermelho, no lugar da capa. O amarelo não é usado em vertical.
+- A legenda quebra por frase: depois de vírgula, ponto ou pausa, e nunca em palavra que pede a seguinte ("que", "não", "de").
+- Só `center` (capa que Erick não tem) e `notes` (correção curta) ficam sobre a câmera.
+- Coleção aberta, página dupla ou trecho do master com barra lateral usam `"crop": "wide"`, que mostra o quadro 16:9 inteiro.
+- **Volume:** -14 LUFS com `"limiter": true`, que segura só os picos. Sem ele, o ganho é fixo e o pico limita o volume.
+
+- Formato de entrega 1080×1920. Preservar o assunto e a proporção; o recorte é revisado para manter capas e mãos visíveis.
 - **Sem logo circular solta no topo durante a fala.** A marca pode integrar o bloco de assinatura do CTA. A regra da logo no alto à esquerda das thumbnails pertence às thumbnails, não ao corpo do vídeo vertical.
-- **Título, legendas e CTA centralizados no eixo real do quadro.** Usar margens laterais simétricas, tomando a maior margem necessária às interfaces. Não alinhar ao centro de uma safe area assimétrica. Em 1080 px, a revisão atual reserva 150 px de cada lado.
-- **Em derivados com área superior livre, manter um cabeçalho durante toda a fala:** nome completo da obra em até duas linhas, filete vermelho curto centralizado e tema do corte em tipografia menor. Branco pesado para a obra, tema em tom claro secundário, fade de 220 ms na entrada/saída. Na referência 1080×1920, nome em 50 px e tema em 40 px, centralizados acima da gravação. Abertura curta de 3–4 s continua como opção quando o enquadramento não reservar um cabeçalho; não deixar um bloco superior vazio por hábito.
+- **Legendas, painel e CTA centralizados no eixo real do quadro.** Dentro do painel, o texto é alinhado à esquerda, ao lado da capa.
+- **Obra e tema ficam no painel durante a fala:** nome completo e, embaixo, o tema menor. O tema sai enquanto uma ficha ou card ocupa o lugar.
 - Preferir o nome completo da obra na identificação e nos títulos de publicação; não substituir pelo apelido “Yuri Verde” nesses campos. Manter a fala/caption fiel ao que foi dito e preservar nomes históricos de projetos quando necessário.
-- Captions embutidas em blocos estáveis, brancas e pesadas, tarja preta translúcida com padding/cantos suaves, máximo de duas linhas e fade de 120 ms. Referência atual: 44 px em 1080×1920. Medir a largura com a fonte/peso realmente renderizados; contar caracteres sozinho não garante que a frase caiba.
+- Captions embutidas em blocos estáveis, brancas e pesadas, máximo de duas linhas e fade de 120 ms. Nos Shorts, sem tarja: uma sombra suave garante a leitura sobre o degradê. Medir a largura com a fonte/peso realmente renderizados; contar caracteres sozinho não garante que a frase caiba.
 - Posicionar captions abaixo da área principal quando houver espaço; não cobrir capas, mãos ou rosto. Quebrar locuções com sentido e preservar todos os termos da fala. Não inventar timestamps por palavra nem usar karaoke por padrão.
-- **Não inserir uma capa ou outra arte só para preencher a saída do objeto.** O apoio precisa ter relação direta com a fala naquele momento, além de autorização. No corte sobre música, a capa variante do volume 1 foi rejeitada e removida; manter a gravação original, identificada pelo cabeçalho. Quando houver apoio pertinente, registrar motivo, asset e intervalo e usar proporção/entrada discreta. Não importar arte de outro projeto automaticamente.
+- **Não inserir uma capa ou outra arte só para preencher a saída do objeto.** O apoio precisa ter relação direta com a fala naquele momento, além de autorização. No corte sobre música, a capa variante do volume 1 foi rejeitada e removida; manter a gravação original, identificada pelo painel. Quando houver apoio pertinente, registrar motivo, asset e intervalo e usar proporção/entrada discreta. Não importar arte de outro projeto automaticamente.
 
 ## CTA e relação com o vídeo completo
 
-- Reservar 3–4 s após a fala, sem nova locução quando não aprovada. Usar quadro final escurecido, marca integrada em uma linha com `@mangaatlas`, chamada principal, pergunta específica e ação curta para curtir/comentar/seguir.
-- Agrupar os elementos em um bloco central com hierarquia clara. Logo pequena junto do identificador; chamada principal maior; pergunta e engajamento menores. Evitar logo enorme separada, filete isolado à esquerda e vários pedidos com o mesmo peso visual.
+- Shorts terminam na peça animada de 4,5 s, no estilo da intro (`src/compositions/ShortClosing.tsx`), com um trecho da música da intro abaixo da voz (-24 LUFS, entrada e saída suaves) e sem nova locução: a estante se enche e escurece, a logo entra com 480 px, depois `@mangaatlas`, a pergunta (até 80 px, linha a linha, cerca de 3 s na tela) e os ícones CURTA, COMENTE e INSCREVA-SE em sequência. Texto branco e vermelho, nunca amarelo. Tudo entre y 230 e 1470 e entre x 150 e 930.
+- A pergunta tem até três linhas curtas. Com `phase`, uma linha vermelha acima dela anuncia a review completa.
+- Logo, pergunta e ações grandes, em um bloco central. Erick recusou o encerramento parado, com logo e textos miúdos.
 - Shorts anteriores à estreia anunciam **a data e o horário fornecidos/aprovados**. Não dizer que a review já está disponível. Exemplo de estrutura: “Review completa / [data] às [hora]”.
 - Shorts posteriores usam chamada para assistir/continuar na review, após conferir sua publicação. O arquivo pode ser preparado antes; não afirmar que o vídeo já foi publicado ou relacionado no Studio.
 - A chamada para o vídeo longo exige autorização; a URL/ID permanece ausente até ser informada e verificada. Não inventar links nem presumir que um link na descrição do Short substitua o recurso de vídeo relacionado.
@@ -48,7 +96,7 @@ Para edição/revisão de longos, aplicar [edit-review-protocol.md](edit-review-
 ## Áudio, entrega e identidade
 
 - Medir fonte e render, conferir clipping, silêncio, inteligibilidade e sync; fazer escuta quando disponível. Melhorar volume sem comprimir excessivamente a voz. Denoise só quando necessário e após avaliação.
-- Referência do master v3 aprovado: alvo de -18 LUFS e -1,5 dBTP; resultado -18,05 LUFS e -1,72 dBTP. São dados deste caso, não um filtro obrigatório para todas as gravações. Shorts extraídos de um master tratado preservam esse áudio e são medidos novamente; não normalizar duas vezes automaticamente. Em `shorts.json`, `audio.targetLufs` só age quando a diferença passa de 1 LU e usa ganho fixo, sem compressão.
+- Referência do master v3 aprovado: alvo de -18 LUFS e -1,5 dBTP; resultado -18,05 LUFS e -1,72 dBTP. São dados deste caso, não um filtro obrigatório para todas as gravações. Shorts extraídos de um master tratado preservam esse áudio e são medidos novamente; não normalizar duas vezes automaticamente. Shorts feitos da gravação original seguem o volume do layout aprovado, -14 LUFS.
 - Thumbnails seguem a mesma família visual nos hauls e reviews: `.agents/references/youtube-thumbnails.md`.
 - Registrar origem/licença dos assets, fontes factuais, manifesto, versões, justificativas e QA. Mídias pessoais ficam fora do Git; originais não são alterados. Remover derivados antigos apenas quando autorizado e com alvos exatos.
 - Typecheck, testes aplicáveis, render reproduzível, decode/FFprobe, frames reais, texto e áudio fazem parte da entrega. Deixar limitações de escuta ou aprovação pendentes de forma explícita. Preparar arquivo/descrição/plano não equivale a publicar ou agendar.
