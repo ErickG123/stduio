@@ -228,6 +228,21 @@ def write_sidecars(base, cues):
 
 # --- Áudio, transcrição e montagem -----------------------------------------
 
+def join_wavs(pieces, target):
+    """Junta trechos (arquivo, início, fim) de WAV 48 kHz estéreo, em amostras, sem recodificar."""
+    import wave
+    with wave.open(str(target), 'wb') as out:
+        out.setparams((2, 2, 48000, 0, 'NONE', ''))
+        for path, start, end in pieces:
+            with wave.open(str(path), 'rb') as f:
+                require(f.getparams()[:3] == (2, 2, 48000), f'{path}: esperado WAV estéreo de 48 kHz.')
+                f.setpos(start)
+                left = (f.getnframes() if end is None else end) - start
+                while left > 0 and (data := f.readframes(min(left, 48000))):
+                    out.writeframes(data)
+                    left -= len(data) // 4
+
+
 def extract_wav(runner, source, target, start=0, duration=None):
     # "-ss 0" descarta o primeiro quadro AAC (21 ms) de arquivos com priming; só busca quando preciso.
     window = (['-ss', start] if start else []) + (['-t', duration] if duration else [])

@@ -3,9 +3,9 @@
 - Branco, sans-serif pesada e legível, borda/sombra escura, no máximo duas linhas por bloco.
 - Vermelho destaca palavras selecionadas; amarelo é ênfase rara e editorial.
 - Collection/Unboxing e long form usam bloco estável e discreto. Shorts/News podem usar grupo de palavras sincronizadas quando houver timestamps por palavra confiáveis.
-- **Shorts do fluxo único (`npm run shorts`):** texto branco de 58 px, sem tarja, com sombra suave, centro em y 1306, até duas linhas, quebradas por frase, fade de 120 ms. Layout em `editing-standard.md`.
+- **Shorts do fluxo único (`npm run shorts`):** texto branco de 58 px, sem tarja, com sombra suave, centro em y 1306 (y 1566 quando o painel não está na tela), até duas linhas, quebradas por frase, fade de 120 ms. Layout em `editing-standard.md`.
 - **Vertical gravado nativamente:** texto branco em sans-serif pesada sobre tarja preta translúcida com respiro, até duas linhas, fade de 120 ms. Ajustar a posição à safe area e ao conteúdo em quadro.
-- Nos Shorts, obra e tema ficam no painel, abaixo da legenda. Não trocar o nome da obra por um apelido. Não colocar logo solta; preservar capas, lombadas e mãos.
+- Nos Shorts, obra e tema aparecem no painel, abaixo da legenda, só nos momentos escolhidos. Não trocar o nome da obra por um apelido. Não colocar logo solta; preservar capas, lombadas e mãos.
 - **Encerramento:** os Shorts do fluxo único fecham com a peça animada da marca (4,5 s): curta, comente e inscreva-se, com uma pergunta ligada ao conteúdo. No vertical nativo, quadro final escurecido de 3 a 4 s, com texto branco grande e sem áudio quando não houver locução aprovada.
 - O CTA de engajamento orienta interação com o perfil e a publicação. Link ou chamada para um vídeo longo relacionado continua dependendo de aprovação explícita.
 - Proponha uma pergunta de comentário específica ao conteúdo e deixe a redação do CTA visível para revisão editorial antes da publicação.

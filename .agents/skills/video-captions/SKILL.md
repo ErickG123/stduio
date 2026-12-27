@@ -18,5 +18,5 @@ Use for caption generation, synchronization, visual styling, SRT/VTT, or caption
 - Export reviewed JSON, SRT and VTT. Render and inspect the actual caption position in every target aspect ratio.
 - Escolha o modo de entrega pelo formato: Shorts 9:16 usam captions embutidas; 16:9 YouTube usa o vídeo limpo e SRT/VTT separados para o painel Legendas do Studio. A transcrição `.md` deve acompanhar a entrega horizontal.
 - Nos Shorts, siga `.agents/references/caption-style-guide.md`: sem tarja no fluxo único, com tarja só no vertical nativo. Não usar karaoke por padrão.
-- Obra e tema ficam no painel sob a legenda; não adaptar a transcrição da fala só para trocar um apelido.
+- Obra e tema, quando aparecem, ficam no painel sob a legenda; não adaptar a transcrição da fala só para trocar um apelido.
 - O encerramento dos Shorts é a peça animada da marca, com uma pergunta ligada ao vídeo em `question`. Chamadas para vídeo longo exigem aprovação explícita.

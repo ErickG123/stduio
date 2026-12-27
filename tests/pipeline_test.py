@@ -24,6 +24,7 @@ import long  # noqa: E402
 import quality  # noqa: E402
 import reframe  # noqa: E402
 import thumbnail  # noqa: E402
+import voice  # noqa: E402
 import shorts  # noqa: E402
 
 EDIT = {
@@ -129,17 +130,71 @@ class Logic(unittest.TestCase):
         timeline, card = shorts.Timeline(clip), f'art-{clip["insertions"][0]["id"]}'
         states = shorts.block_states(clip, timeline)
         self.assertEqual([name for name, *_ in states], ['header', card])
-        # Sem buraco nem sobreposição; perto do fim, o card espera em vez de o título voltar por um instante.
+        # Perto do fim, o card espera em vez de o painel sair por um instante.
         self.assertEqual((states[0][2], states[-1][2]), (states[1][1], timeline.duration + shorts.HEADER_FADE))
         same = shorts.block_layers(clip, timeline, lambda name: b'igual')
-        self.assertEqual([name for name, *_ in same if 'side' in name], ['header-side.png'])
-        self.assertEqual(len(shorts.block_layers(clip, timeline, lambda name: name)), 4)
+        self.assertEqual([name for name, *_ in same], ['panel.png', 'header-text.png', f'{card}-text.png', 'header-side.png'])
+        self.assertEqual(len(shorts.block_layers(clip, timeline, lambda name: name)), 5)
+        # Sem título: o painel só existe durante o card; o vídeo sobe antes e a legenda acompanha.
+        clip['panel'] = []
+        a, b = shorts.panel_spans(shorts.block_states(clip, timeline))[0]
+        self.assertEqual(a, timeline.span(clip['insertions'][0])[0])
+        moves = shorts.panel_moves(clip, timeline)
+        self.assertEqual([(round(x, 3), round(y, 3), opens) for x, y, opens in moves], [(a - shorts.PANEL_MOVE, a, False)])
+        self.assertTrue(shorts.open_at_start(clip, timeline))
+        low = shorts.CAPTION_CENTER_Y + shorts.OPEN_SHIFT
+        self.assertIn(f'pos(540,{low})', shorts.caption_pieces(0, 1, moves, True)[0][2])
+        self.assertIn(f'move(540,{low},540,{shorts.CAPTION_CENTER_Y},', shorts.caption_pieces(a - 1, a + 1, moves, True)[0][2])
+        self.assertIn(f'pos(540,{shorts.CAPTION_CENTER_Y})', shorts.caption_pieces(a + .1, a + 1, moves, True)[0][2])
+        self.assertLessEqual(low + 70, cards.VERTICAL_PANEL[3])  # duas linhas acima do limite dos botões
+        broken = joined_short()
+        broken['clips'][0]['insertions'][0]['layout'] = 'full'
+        broken['clips'][0]['panel'] = [{'id': 'titulo', 'sourceIn': 2, 'sourceOut': 4.5, 'reason': 'x'}]
+        broken['clips'][0]['insertions'][0].update(sourceIn=4, sourceOut=5)
+        with self.assertRaisesRegex(c.ManifestError, 'mesmo lugar'):
+            shorts.validate(broken)
         self.assertEqual(clip['crop'], {'keyframes': [{'t': 0, 'x': shorts.reframe.MAX_X // 2}]})
         for crop in ('full', {'keyframes': [{'t': 0, 'x': 1100}]}):
             broken = joined_short()
             broken['clips'][0]['crop'] = crop
             with self.assertRaises(c.ManifestError):
                 shorts.validate(broken)
+
+    def test_quiet_speech_rises_without_raising_the_pauses(self):
+        import wave
+        import numpy as np
+        rng, rate = np.random.default_rng(3), 48000
+        t = np.arange(rate * 12) / rate
+        voiced = (t % 3 < 2.4) * (.6 + .4 * np.sin(2 * np.pi * 4 * t))
+        volume = np.where((t >= 6) & (t < 9), .03, .1)  # a terceira frase sai 10 dB mais baixa
+        sound = rng.normal(size=len(t)) * (voiced * volume + .0005)
+
+        def save(path, data, fs, channels):
+            with wave.open(str(path), 'wb') as f:
+                f.setparams((channels, 2, fs, 0, 'NONE', ''))
+                f.writeframes(np.repeat((data * 32767).clip(-32768, 32767).astype('<i2'), channels).tobytes())
+        with tempfile.TemporaryDirectory() as folder:
+            mono, stereo, out = (Path(folder) / n for n in ('m.wav', 's.wav', 'o.wav'))
+            save(mono, sound.reshape(-1, 3).mean(axis=1), 16000, 1)
+            save(stereo, sound, rate, 2)
+            info = voice.analyze(mono)
+            self.assertEqual(len(info['quiet']), 1)
+            self.assertTrue(5.3 < info['quiet'][0]['start'] < 6.7 and 8 < info['quiet'][0]['end'] < 9.7, info['quiet'])
+            curve = voice.gain_curve(info)
+            voice.apply_curve(stereo, out, curve)
+            with wave.open(str(out), 'rb') as f:
+                y = np.frombuffer(f.readframes(f.getnframes()), '<i4').reshape(-1, 2)[:, 0] / 2 ** 31 * 10 ** (voice.HEADROOM / 20)
+        self.assertEqual(len(y), len(sound))
+
+        def change(a, b):
+            return 10 * np.log10((y[int(a * rate):int(b * rate)] ** 2).mean() / (sound[int(a * rate):int(b * rate)] ** 2).mean())
+        self.assertTrue(4 < change(6.8, 7.8) < 9 and abs(change(1, 2)) < 1, (change(6.8, 7.8), change(1, 2)))
+        self.assertLess(change(8.65, 8.8), 0)
+        same = {'level': -20.0, 'speechSeconds': 9}
+        self.assertEqual(voice.even_gains([same, {**same, 'level': -28.0}, {'level': None, 'speechSeconds': 0}]), [0.0, 8.0, 0.0])
+        for audio in ({'leveling': True}, {'targetLufs': -14, 'leveling': True}, {'targetLufs': -14, 'gainDb': 2}):
+            with self.assertRaises(c.ManifestError):
+                voice.validate(audio, c.require)
 
     def test_captions_break_by_phrase(self):
         text = 'Aí ele faz uma carinha meio emburrada, aí ele responde, é que não adianta ficar se preocupando com as coisas.'
@@ -525,6 +580,27 @@ class Media(unittest.TestCase):
             self.assertAlmostEqual(beep, 1, delta=.005, msg=item['file'])
         self.assertLess(sound[round(clips[3]['startSeconds'] * 48000):].max(), 50)
         self.assertEqual(list((self.media / project / 'work/ingest').glob('clip-*')), [])
+
+    def test_noisy_voice_is_cleaned_and_stays_in_sync(self):
+        import wave
+        import numpy as np
+        rng, rate = np.random.default_rng(5), 48000
+        t = np.arange(rate * 8) / rate
+        sound = rng.normal(size=len(t)) * ((t % 2 < 1.4) * (.6 + .4 * np.sin(2 * np.pi * 4 * t)) * .05 + .002)
+        source, target = self.media / 'ruido.wav', self.media / 'ruido-tratado.wav'
+        with wave.open(str(source), 'wb') as f:
+            f.setparams((2, 2, rate, 0, 'NONE', ''))
+            f.writeframes(np.repeat((sound * 32767).clip(-32768, 32767).astype('<i2'), 2).tobytes())
+        report = voice.treat(c.make_runner(self.media / 'logs'), source, target, voice.STANDARD)
+        self.assertIn('redução leve de ruído', report['actions'])
+        self.assertAlmostEqual(report['after']['integratedLufs'], -14, delta=.5)
+        self.assertLessEqual(report['after']['truePeakDbtp'], -1.4)
+        with wave.open(str(target), 'rb') as f:
+            result = np.frombuffer(f.readframes(f.getnframes()), '<i2')[::2].astype(float)
+        self.assertEqual(len(result), len(sound))
+        n = 1 << 20
+        delay = int(np.argmax(np.fft.irfft(np.fft.rfft(result, n) * np.conj(np.fft.rfft(sound, n)), n)))
+        self.assertLess(min(delay, n - delay), 48)
 
     def test_short_render_and_qa(self):
         root = self.project('MA-TESTE-SHORT', 'shorts.json', SHORTS)

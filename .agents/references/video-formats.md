@@ -8,7 +8,7 @@
 
 ## Entrega de captions por formato
 
-- **Shorts 9:16:** legendas ficam embutidas no render seguindo `.agents/references/caption-style-guide.md`; obra no painel e encerramento animado da marca, conforme `editing-standard.md`.
+- **Shorts 9:16:** legendas ficam embutidas no render seguindo `.agents/references/caption-style-guide.md`; painel só nos momentos escolhidos e encerramento animado da marca, conforme `editing-standard.md`.
 - **YouTube horizontal 16:9:** manter o vídeo editado sem legendas queimadas. Entregar a transcrição revisável em `.md` e captions sincronizadas em `.srt` (e `.vtt` quando útil) como arquivos separados para inserir no painel Legendas do YouTube Studio depois do upload.
 - Conferir sincronização, idioma, acentos, nomes próprios e cues antes de entregar os sidecars. Não afirmar que legendas foram enviadas ou configuradas no Studio quando apenas os arquivos foram preparados.
 

@@ -1,6 +1,6 @@
 """Vídeo horizontal 16:9 a partir de projects/<id>/edit.json.
 
-Uso: python scripts/pipeline/long.py <projeto> check|transcribe|plates|captions|publishing|preview|
+Uso: python scripts/pipeline/long.py <projeto> check|transcribe|plates|captions|publishing|audio|preview|
                                      render|qa|clean [--event id]
 Cada trecho renderizado fica guardado em disco e só é refeito quando algo dele muda. Uma revisão
 altera edit.json e a versão; não precisa de um novo script. A gravação original é somente lida.
@@ -14,6 +14,7 @@ import sys
 
 import common as c
 import quality
+import voice
 from common import require
 
 W, H = 1920, 1080
@@ -62,9 +63,8 @@ def validate(manifest):
         require(isinstance(note.get('text'), str) and note['text'].strip(), f'notes/{note["id"]}: informe text.')
     audio = manifest.get('audio', {})
     if 'targetLufs' in audio:
-        require(-24 <= audio['targetLufs'] <= -13 and -6 <= audio.get('truePeakDbtp', -1.5) <= -1,
-                'audio: use targetLufs entre -24 e -13 e truePeakDbtp entre -6 e -1.')
-        require(not audio.get('gainDb'), 'audio: use targetLufs ou gainDb, não os dois.')
+        audio.setdefault('limiter', True)
+    voice.validate(audio, require)
     for key in BRAND_PIECES:
         require(isinstance(manifest.setdefault(key, False), bool), f'{key} deve ser true ou false.')
     timeline = Timeline(manifest)
@@ -356,8 +356,9 @@ class Long:
 
     def brand_audio(self, key):
         seconds = self.brand_seconds(key)
-        part = self.work / f'audio-{key}.wav'
-        filters = f'aresample=48000,asetpts=PTS-STARTPTS,apad=whole_dur={seconds:.6f},atrim=duration={seconds:.6f}'
+        part, audio = self.work / f'audio-{key}.wav', self.manifest.get('audio', {})
+        gain = voice.music_gain(self.runner, self.brand_piece(key), key, audio['targetLufs']) if 'targetLufs' in audio else 0
+        filters = f'volume={gain}dB,aresample=48000,asetpts=PTS-STARTPTS,apad=whole_dur={seconds:.6f},atrim=duration={seconds:.6f}'
         c.run(self.runner, c.FFMPEG + ['-i', self.brand_piece(key), '-map', '0:a:0', '-vn', '-af', filters,
                                        '-c:a', 'pcm_s16le', '-ar', '48000', '-ac', '2', part], f'áudio {key}')
         return part
@@ -532,27 +533,39 @@ class Long:
                                            '-map', '0:a:0', '-vn', '-af', ','.join(filters), '-c:a', 'pcm_s16le',
                                            '-ar', '48000', '-ac', '2', part], f'áudio {i + 1}/{len(segments)}')
             parts.append(part)
-        parts = self.with_brand(segments, parts, self.brand_audio)
-        c.write_concat(self.work / 'audio.txt', parts)
         target = self.work / 'audio.wav'
+        audio = self.manifest.get('audio', {})
+        if 'targetLufs' in audio:
+            speech = self.work / 'voz.wav'
+            self.join_audio(parts, speech)
+            treated = self.work / 'voz-tratada.wav'
+            voice.write_report(self.root / 'qa' / self.name, voice.treat(self.runner, speech, treated, audio), self.name)
+            hook, parts = round(self.hook * 48000), [*parts, speech, treated]
+            # A intro entra na pausa do gancho; a voz já saiu tratada de uma vez só.
+            pieces = [(treated, 0, hook), *([(self.brand_audio('intro'), 0, None)] if self.manifest['intro'] else []),
+                      (treated, hook, None), *([(self.brand_audio('endScreen'), 0, None)] if self.manifest['endScreen'] else [])]
+            c.join_wavs(pieces, target)
+        else:
+            parts = self.with_brand(segments, parts, self.brand_audio)
+            self.join_audio(parts, target)
+        return target, parts
+
+    def join_audio(self, parts, target):
+        c.write_concat(self.work / 'audio.txt', parts)
         c.run(self.runner, c.FFMPEG + ['-f', 'concat', '-safe', '0', '-i', self.work / 'audio.txt', '-c', 'copy',
                                        '-rf64', 'auto', target], 'juntar áudio')
-        return self.master_audio(target), parts
 
-    def master_audio(self, wav):
-        """Normalização em duas passagens, só quando audio.targetLufs está definido."""
-        audio = self.manifest.get('audio', {})
-        if 'targetLufs' not in audio:
-            return wav
-        measured = c.loudnorm_stats(self.runner, wav)
-        goal = f'loudnorm=I={audio["targetLufs"]}:TP={audio.get("truePeakDbtp", -1.5)}:LRA=11'
-        values = ':'.join(f'measured_{k}={measured[v]}' for k, v in
-                          (('I', 'input_i'), ('TP', 'input_tp'), ('LRA', 'input_lra'), ('thresh', 'input_thresh')))
-        target = wav.with_name('audio-master.wav')
-        c.run(self.runner, c.FFMPEG + ['-i', wav, '-af', f'{goal}:{values}:offset={measured["target_offset"]}:linear=true,aresample=48000',
-                                       '-c:a', 'pcm_s16le', '-ar', '48000', '-ac', '2', target], 'normalizar volume')
-        os.replace(target, wav)
-        return wav
+    def audio(self):
+        """Analisa e trata só a voz, para ouvir antes de renderizar: voz-antes.wav e voz-depois.wav."""
+        require('targetLufs' in self.manifest.get('audio', {}), 'Defina audio com targetLufs, limiter e leveling em edit.json.')
+        self.work.mkdir(parents=True, exist_ok=True)
+        audio, parts = self.render_audio(self.timeline.segments())
+        folder = self.root / 'qa' / self.name
+        for name, kept in (('voz.wav', 'voz-antes.wav'), ('voz-tratada.wav', 'voz-depois.wav')):
+            os.replace(self.work / name, folder / kept)
+        for path in {audio, *parts}:
+            path.unlink(missing_ok=True)
+        print(f'Relatório: {folder / "voz.md"}')
 
     def render(self):
         require(not self.output.exists(), f'{self.output} já existe. Aumente version em edit.json.')
@@ -609,8 +622,11 @@ class Long:
             self.frame(self.output, t, path)
             images.append((path, f'{times[t]} {t:.2f} s'))
         c.contact_sheet(images, folder / 'contact-sheet.jpg', columns=5)
-        c.write_json(folder / 'audio.json', {'loudness': c.measure_loudness(self.runner, self.output),
+        wav = folder / 'entrega.wav'
+        c.extract_wav(self.runner, self.output, wav)
+        c.write_json(folder / 'audio.json', {'loudness': c.measure_loudness(self.runner, self.output), 'voice': voice.recheck(wav, [(self.hook, self.hook + intro), (body_end, total)]),
                                              'manualListening': 'pendente', 'windowsPlayer': 'pendente'})
+        wav.unlink()
         self.check_quality(folder)
         print(f'Validação técnica aprovada; conferir {folder / "contact-sheet.jpg"} e ouvir as emendas.')
 
@@ -630,7 +646,7 @@ def main():
     c.utf8_output()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('project')
-    parser.add_argument('step', choices=['check', 'transcribe', 'plates', 'captions', 'publishing', 'preview', 'render', 'qa', 'clean'])
+    parser.add_argument('step', choices=['check', 'transcribe', 'plates', 'captions', 'publishing', 'audio', 'preview', 'render', 'qa', 'clean'])
     parser.add_argument('--event', help='na prévia, somente esta inserção ou correção')
     args = parser.parse_args()
     video = Long(args.project)

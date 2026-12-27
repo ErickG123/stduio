@@ -10,7 +10,7 @@ Use para Top 5, resumo, comparação e ficha do mangá. Para outras animações,
 - Copie `.agents/templates/cards.example.json` para `projects/<id>/cards.json` e coloque as capas em `projects/<id>/assets/`.
 - Rode `npm run cards -- <id>`. Cada card vira `assets/card-<id>.png`, com fundo transparente. O desenho usa Pillow e quase não consome memória.
 - Em `edit.json`, use `layout: "full"` e `assets: ["card-<id>.png"]`. A câmera continua inteira e em movimento por trás do card.
-- Para Shorts, acrescente `"format": "vertical"` ao card e use-o em `shorts.json` com `layout: "full"`. Ele ocupa o painel sob a legenda, e o título sai enquanto isso. A capa aparece só na ficha. No resumo (`recap`), use nomes curtos: cada título cabe em uma linha.
+- Para Shorts, acrescente `"format": "vertical"` ao card e use-o em `shorts.json` com `layout: "full"`. Ele abre o painel sob a legenda, que some quando o card termina; use-o só enquanto a fala trata daquilo. A capa aparece só na ficha. No resumo (`recap`), use nomes curtos: cada título cabe em uma linha.
 - Ficha do mangá: `"type": "info"`, com até 6 `fields`. Cada um tem `label`, `value`, `source` e `checkedAt`; sem fonte e data, o comando recusa. `position` é opcional e mostra o número do ranking.
   - Sem `format`: canto inferior esquerdo, com `layout: "full"`.
   - `"format": "rail"`: até 5 dados junto da capa na barra lateral, com `layout: "rail"` e `label` na inserção. Prefira quando a câmera mostra o livro de perto.

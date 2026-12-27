@@ -6,7 +6,8 @@
   "audio": {
     "targetLufs": -14,
     "truePeakDbtp": -1.5,
-    "limiter": true
+    "limiter": true,
+    "leveling": true
   },
   "release": {
     "date": "00/00",

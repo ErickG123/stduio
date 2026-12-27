@@ -9,7 +9,7 @@ Use for cuts derived from a horizontal parent video. Do not use for 9:16 recordi
 
 - Read `docs/CLIP_WORKFLOW.md`, `.agents/references/editorial-guidelines.md` and the source project's metadata/transcript/contact sheets.
 - Read `.agents/references/editing-standard.md`: gradient layout, caption over the gradient and information panel, no loose top logo. Use `.agents/templates/release-plan.md` when cuts accompany a parent launch; pre-release CTA announces only approved dates/times, post-release CTA requires publication verification before posting.
-- Keep the full work title and a smaller topic in the panel under the captions; a data sheet or card replaces them while shown. Do not fill an empty shot with a cover unrelated to the spoken topic; preserve footage unless a relevant support asset is justified.
+- O painel (título, ficha, ranking) aparece só nos momentos que o assunto pede: proponha `panel` e as fichas junto com os cortes, com o motivo, para Erick aprovar tudo de uma vez. Regra em `.agents/references/editing-standard.md`. Do not fill an empty shot with a cover unrelated to the spoken topic.
 - Inspect speech context and sampled real frames. Heuristic scores are suggestions, never proof that the content is compelling or visually safe.
 - Propose 3–6 non-duplicate candidates when evidence supports them; include source range, hook, rationale, confidence, context dependencies and crop decision.
 - Keep each clip unapproved until editorial approval is recorded in its manifest.

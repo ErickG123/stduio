@@ -66,18 +66,25 @@ Erick recusou o vídeo em faixa no meio com card sobre o livro, achou estranho o
 
 - **Enquadramento:** rostos, balões e título da capa acima de y 1110.
 - **Limite de baixo:** medido no YouTube em celular (dezembro de 2026), o nome do canal começa em y 1700 com título de uma linha. Erick pediu os textos o mais baixo possível; não descer além de y 1640.
-- O painel é fixo e só o conteúdo troca: o texto antigo sai antes de o novo entrar, e a capa igual fica parada. `cover` em `shorts.json` é a capa do estado normal.
+- **O painel não fica o vídeo todo.** Erick pediu que ele apareça conforme o tipo e o assunto do Short (26/12/2026):
+  - Título: só nos primeiros segundos, cerca de 4 s.
+  - Ficha ou ranking: só enquanto Erick fala daquilo, de 4 a 6 s.
+  - Conversa, cena ou opinião: só a abertura; no resto, a legenda e a imagem.
+  - Ranking na abertura já traz o nome da obra e dispensa o título.
+  - Os momentos são propostos junto com os cortes, e Erick aprova os dois de uma vez.
+- **Sem o painel,** o vídeo cresce até y 1560, o degradê vai de y 1370 a 1560 e a legenda desce para y 1566, em 0,4 s e sem pulo. A imagem perde cerca de 8% de cada lado: conferir balões e títulos perto das bordas. Em `"crop": "wide"` nada muda de lugar.
+- Com o painel aberto, só o conteúdo troca: o texto antigo sai antes de o novo entrar, e a capa igual fica parada. `cover` em `shorts.json` é a capa do estado normal.
 - **Ficha:** mesma família da horizontal, que Erick aprovou como padrão dos longos: capa, obra, autor (`detail`), traço vermelho, preço em destaque e até 2 outros dados. O volume do preço vai no rótulo (`Vol. 10`).
 - **Ranking:** número branco em quadro vermelho, no lugar da capa. O amarelo não é usado em vertical.
 - A legenda quebra por frase: depois de vírgula, ponto ou pausa, e nunca em palavra que pede a seguinte ("que", "não", "de").
 - Só `center` (capa que Erick não tem) e `notes` (correção curta) ficam sobre a câmera.
 - Coleção aberta, página dupla ou trecho do master com barra lateral usam `"crop": "wide"`, que mostra o quadro 16:9 inteiro.
-- **Volume:** -14 LUFS com `"limiter": true`, que segura só os picos. Sem ele, o ganho é fixo e o pico limita o volume.
+- **Volume:** o padrão de áudio abaixo.
 
 - Formato de entrega 1080×1920. Preservar o assunto e a proporção; o recorte é revisado para manter capas e mãos visíveis.
 - **Sem logo circular solta no topo durante a fala.** A marca pode integrar o bloco de assinatura do CTA. A regra da logo no alto à esquerda das thumbnails pertence às thumbnails, não ao corpo do vídeo vertical.
 - **Legendas, painel e CTA centralizados no eixo real do quadro.** Dentro do painel, o texto é alinhado à esquerda, ao lado da capa.
-- **Obra e tema ficam no painel durante a fala:** nome completo e, embaixo, o tema menor. O tema sai enquanto uma ficha ou card ocupa o lugar.
+- **Título no painel:** nome completo da obra e, embaixo, o tema menor, na abertura ou nos momentos de `panel`.
 - Preferir o nome completo da obra na identificação e nos títulos de publicação; não substituir pelo apelido “Yuri Verde” nesses campos. Manter a fala/caption fiel ao que foi dito e preservar nomes históricos de projetos quando necessário.
 - Captions embutidas em blocos estáveis, brancas e pesadas, máximo de duas linhas e fade de 120 ms. Nos Shorts, sem tarja: uma sombra suave garante a leitura sobre o degradê. Medir a largura com a fonte/peso realmente renderizados; contar caracteres sozinho não garante que a frase caiba.
 - Posicionar captions abaixo da área principal quando houver espaço; não cobrir capas, mãos ou rosto. Quebrar locuções com sentido e preservar todos os termos da fala. Não inventar timestamps por palavra nem usar karaoke por padrão.
@@ -95,8 +102,13 @@ Erick recusou o vídeo em faixa no meio com card sobre o livro, achou estranho o
 
 ## Áudio, entrega e identidade
 
-- Medir fonte e render, conferir clipping, silêncio, inteligibilidade e sync; fazer escuta quando disponível. Melhorar volume sem comprimir excessivamente a voz. Denoise só quando necessário e após avaliação.
-- Referência do master v3 aprovado: alvo de -18 LUFS e -1,5 dBTP; resultado -18,05 LUFS e -1,72 dBTP. São dados deste caso, não um filtro obrigatório para todas as gravações. Shorts extraídos de um master tratado preservam esse áudio e são medidos novamente; não normalizar duas vezes automaticamente. Shorts feitos da gravação original seguem o volume do layout aprovado, -14 LUFS.
+- Medir fonte e render, conferir clipping, silêncio, inteligibilidade e sync; fazer escuta quando disponível. 
+- **Volume padrão, em longos e Shorts: -14 LUFS, pico até -1,5 dBTP** (decisão de Erick, 26/12/2026). Todo vídeo passa pela análise de voz e tem um relatório, `voz.md`.
+- **Voz nivelada por trecho.** Erick grava com o microfone do celular, perto, e às vezes baixa o tom no meio da fala. Só esses trechos sobem, até 9 dB, com rampas suaves; as pausas descem 5 dB. Depois vêm uma compressão suave e um limitador. Isso substitui a regra antiga de nunca comprimir a voz. Variações de até 1,5 dB não são tocadas, para manter a entonação.
+- **Medido em três gravações reais:** de -25 a -28 LUFS, com 19 a 60 trechos baixos cada. O som da sala fica perto de -70 dB e chega a -52 dB no volume final, sem precisar de redução de ruído nem de correção de timbre. As duas entram sozinhas, e leves, quando a análise mostrar que faltam.
+- **Música sempre abaixo da voz:** intro 2 LU, tela final 5 LU, encerramento do Short 6 LU. O ganho é calculado no render.
+- Vários clipes: a fala é igualada na junção, com um ganho por clipe.
+- Referência do master v3 aprovado: alvo de -18 LUFS e -1,5 dBTP; resultado -18,05 LUFS e -1,72 dBTP. São dados deste caso, não um filtro obrigatório para todas as gravações. Shorts extraídos de um master tratado preservam esse áudio e são medidos novamente; não normalizar duas vezes automaticamente. O padrão atual, abaixo, substitui esse alvo.
 - Thumbnails seguem a mesma família visual nos hauls e reviews: `.agents/references/youtube-thumbnails.md`.
 - Registrar origem/licença dos assets, fontes factuais, manifesto, versões, justificativas e QA. Mídias pessoais ficam fora do Git; originais não são alterados. Remover derivados antigos apenas quando autorizado e com alvos exatos.
 - Typecheck, testes aplicáveis, render reproduzível, decode/FFprobe, frames reais, texto e áudio fazem parte da entrega. Deixar limitações de escuta ou aprovação pendentes de forma explícita. Preparar arquivo/descrição/plano não equivale a publicar ou agendar.

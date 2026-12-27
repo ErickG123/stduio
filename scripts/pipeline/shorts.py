@@ -1,6 +1,6 @@
 """Shorts 9:16 derivados do master aprovado, a partir de projects/<id>/shorts.json.
 
-Uso: python scripts/pipeline/shorts.py <projeto> check|transcribe|pauses|reframe|prepare|preview|render|qa [--clip id]
+Uso: python scripts/pipeline/shorts.py <projeto> check|transcribe|pauses|reframe|audio|prepare|preview|render|qa [--clip id]
 O master horizontal é somente lido. Todos os tempos são segundos do master, como em edit.json.
 O render exige "approval": "approved" no corte.
 """
@@ -23,6 +23,7 @@ import common as c
 import long
 import quality
 import reframe
+import voice
 from common import require
 
 W, H = 1080, 1920
@@ -32,13 +33,16 @@ QUESTION_AT = .95  # a pergunta entra depois da logo e fica até o fim
 MAX_SECONDS = 180
 # O vídeo ocupa dois terços do quadro e escurece até a legenda; embaixo dela, o painel de informação.
 VIDEO_H = 1300
+OPEN_SHIFT = 260  # sem o painel, vídeo, degradê e legenda descem até o limite de baixo
 SHADE = (1110, VIDEO_H)  # o degradê só fica opaco onde o vídeo acaba; a legenda tem sombra própria
 WIDE_H, WIDE_TOP = 608, 264  # "crop": "wide" mostra o quadro 16:9 inteiro
 ART_BOX, ART_CENTER_Y = (820, 980), 580
 NOTE_SIZE, NOTE_CENTER_Y = 50, 1060
-LIMITER_MAX = 9  # dB: acima disso a gravação precisa de outro cuidado
 LAYOUTS = ('center', 'full')
 HEADER_FADE = .2
+PANEL_MOVE = .4
+PANEL_GAP = 2.5  # intervalo menor que este mantém o painel aberto
+TITLE_SECONDS = 4  # sem "panel", o título aparece só na abertura
 CAPTION_FADE = .12
 JOIN_FADE = .01
 PAUSE_SECONDS, PAUSE_BREATH = .7, .15
@@ -62,10 +66,7 @@ def validate(manifest):
     for field in ('workTitle', 'source'):
         require(isinstance(manifest.get(field), str) and manifest[field].strip(), f'Campo obrigatório: {field}')
     audio = manifest.get('audio', {})
-    if 'targetLufs' in audio:
-        require(-24 <= audio['targetLufs'] <= -13 and -6 <= audio.get('truePeakDbtp', -1.5) <= -1,
-                'audio: use targetLufs entre -24 e -13 e truePeakDbtp entre -6 e -1.')
-    require('targetLufs' in audio or not audio.get('limiter'), 'audio: limiter precisa de targetLufs.')
+    voice.validate(audio, require)
     clips = manifest.get('clips')
     require(isinstance(clips, list) and clips, 'Informe ao menos um corte em clips.')
     c.check_ids(clips, 'clips')
@@ -103,7 +104,10 @@ def validate_clip(manifest, clip, label):
     cuts, inserts, notes = (clip.setdefault(k, []) for k in ('cuts', 'insertions', 'notes'))
     for name, items in (('cuts', cuts), ('insertions', inserts), ('notes', notes)):
         c.check_ids(items, f'{label}: {name}')
-    for name, items in (('parts', parts), ('cuts', cuts), ('insertions', inserts), ('notes', notes)):
+    panel = clip.get('panel', [])
+    require(isinstance(panel, list), f'{label}: panel deve ser uma lista de momentos; use [] para não mostrar o título.')
+    c.check_ids(panel, f'{label}: panel')
+    for name, items in (('parts', parts), ('cuts', cuts), ('insertions', inserts), ('notes', notes), ('panel', panel)):
         for i, item in enumerate(items, 1):
             where = f'{label}: {name}/{item.get("id", i)}'
             c.check_range(item, where)
@@ -128,6 +132,13 @@ def validate_clip(manifest, clip, label):
         item.setdefault('fadeSeconds', .3)
         begin, end = timeline.span(item, where)
         require(end - begin > 2 * item['fadeSeconds'], f'{where}: curta demais para os fades ({end - begin:.2f} s).')
+    full = [timeline.span(i) for i in inserts if i['layout'] == 'full']
+    for item in panel:
+        where = f'{label}: panel/{item["id"]}'
+        require(item.get('reason'), f'{where}: registre em reason por que o título aparece aqui.')
+        begin, end = timeline.span(item, where)
+        require(end - begin >= 1.5, f'{where}: curto demais para ler ({end - begin:.2f} s).')
+        require(all(end <= a or b <= begin for a, b in full), f'{where}: o título e uma ficha ou card usam o mesmo lugar.')
     for note in notes:
         where = f'{label}: notes/{note["id"]}'
         require(isinstance(note.get('text'), str) and note['text'].strip(), f'{where}: informe text.')
@@ -310,14 +321,34 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 '''
 
 
-def write_ass(path, cues):
+def caption_pieces(start, end, moves, opened=False):
+    """Divide uma legenda para cada pedaço ter no máximo um movimento: (início, fim, posição em ASS)."""
+    low, high = CAPTION_CENTER_Y + OPEN_SHIFT, CAPTION_CENTER_Y
+    for _, b, opens in moves:
+        opened = opens if b <= start else opened
+    inside = [m for m in moves if m[1] > start and m[0] < end]
+    edges = [start, *((a[1] + b[0]) / 2 for a, b in zip(inside, inside[1:])), end]
+    pieces = []
+    for i, (a, b) in enumerate(zip(edges, edges[1:])):
+        y = low if opened else high
+        place = f'\\pos({W // 2},{y})'
+        if inside:
+            m0, m1, opened = inside[i]
+            place = f'\\move({W // 2},{y},{W // 2},{low if opened else high},{round((m0 - a) * 1000)},{round((m1 - a) * 1000)})'
+        pieces.append((a, b, place))
+    return pieces
+
+
+def write_ass(path, cues, moves=(), opened=False):
     events = []
     for cue in cues:
         # Sem tarja: a sombra suave garante a leitura sobre a parte clara do degradê.
         fade = min(120, round((cue['endMs'] - cue['startMs']) / 4))
-        text = (f'{{\\an5\\pos({W // 2},{CAPTION_CENTER_Y})\\bord5\\blur6\\3a&H48&\\shad0\\b1\\fs{ASS_SIZE}\\q2\\fad({fade},{fade})}}'
-                + cue['text'].replace('\n', r'\N'))
-        events.append(f'Dialogue: 0,{ass_time(cue["startMs"])},{ass_time(cue["endMs"])},Caption,,0,0,0,,{text}')
+        pieces = caption_pieces(cue['startMs'] / 1000, cue['endMs'] / 1000, moves, opened)
+        for i, (a, b, place) in enumerate(pieces):
+            fades = f'\\fad({fade if i == 0 else 0},{fade if i == len(pieces) - 1 else 0})'
+            text = f'{{\\an5{place}\\bord5\\blur6\\3a&H48&\\shad0\\b1\\fs{ASS_SIZE}\\q2{fades}}}' + cue['text'].replace('\n', r'\N')
+            events.append(f'Dialogue: 0,{ass_time(a * 1000)},{ass_time(b * 1000)},Caption,,0,0,0,,{text}')
     path.write_text(ASS_HEADER + '\n'.join(events) + '\n', encoding='utf-8')
 
 
@@ -332,8 +363,8 @@ def make_header(manifest, clip, assets, target):
     cards.vertical_header(item, details, assets).save(target)
 
 
-def make_shade(target):
-    """Degradê que leva o vídeo até o fundo escuro, com o painel de informação já desenhado."""
+def make_shade(target, panel):
+    """Degradê que leva o vídeo até o fundo escuro, e o painel de informação em outra camada."""
     from PIL import Image, ImageDraw
     start, end = SHADE
     alpha = Image.new('L', (1, H))
@@ -342,8 +373,10 @@ def make_shade(target):
         alpha.putpixel((0, y), round(255 * t * t * (3 - 2 * t)))
     image = Image.new('RGBA', (W, H), (15, 16, 18, 255))
     image.putalpha(alpha.resize((W, H)))
-    cards.vertical_panel(ImageDraw.Draw(image))
     image.save(target)
+    image = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    cards.vertical_panel(ImageDraw.Draw(image))
+    image.save(panel)
 
 
 def split_block(folder, name):
@@ -357,34 +390,73 @@ def split_block(folder, name):
 
 
 def block_states(clip, timeline):
-    """O que ocupa o bloco em cada momento: (nome, início, fim), sem buracos nem sobreposição."""
-    cards_ = sorted((*timeline.span(i), f'art-{i["id"]}') for i in clip['insertions'] if i['layout'] == 'full')
-    # Já visível no primeiro quadro e até o último.
-    states, start, stop = [], -HEADER_FADE, timeline.duration + HEADER_FADE
-    for a, b, name in [*cards_, (stop, stop, None)]:
-        if a - start >= 1.5 or not states and name is None:
-            states.append(('header', start, a))
-        elif states:
-            states[-1] = (*states[-1][:2], a)  # intervalo curto demais para o título voltar
-        else:
-            a = start
-        if name:
-            states.append((name, a, b))
-        start = b
+    """O que ocupa o painel e quando: (nome, início, fim). Fora desses momentos ele não aparece."""
+    states = [(*timeline.span(i), f'art-{i["id"]}') for i in clip['insertions'] if i['layout'] == 'full']
+    if 'panel' in clip:
+        states += [(*timeline.span(p), 'header') for p in clip['panel']]
+    else:
+        first = min((a for a, *_ in states), default=timeline.duration)
+        if first >= PANEL_GAP:
+            states.append((0, min(TITLE_SECONDS, first), 'header'))
+    states.sort()
+    for i, (a, b, name) in enumerate(states):
+        following = states[i + 1][0] if i + 1 < len(states) else timeline.duration
+        if following - b < PANEL_GAP:  # intervalo curto demais para sair e voltar
+            b = following if i + 1 < len(states) else timeline.duration + HEADER_FADE
+        # No começo, já aparece pronto no primeiro quadro.
+        states[i] = (name, -HEADER_FADE if i == 0 and a < PANEL_GAP / 5 else a, b)
     return states
 
 
+def panel_spans(states):
+    """Momentos contínuos com o painel aberto."""
+    spans = []
+    for _, a, b in states:
+        if spans and spans[-1][1] == a:
+            spans[-1] = (spans[-1][0], b)
+        else:
+            spans.append((a, b))
+    return spans
+
+
 def block_layers(clip, timeline, read=lambda name: Path(name).read_bytes()):
-    """O texto sai antes de o próximo entrar; a capa igual fica parada."""
-    layers, sides = [], []
-    for name, a, b in block_states(clip, timeline):
-        layers.append((f'{name}-text.png', a, b - a, HEADER_FADE))
+    """O texto sai antes de o próximo entrar; o painel e a capa igual ficam parados."""
+    states = block_states(clip, timeline)
+    layers, sides = [('panel.png', a, b) for a, b in panel_spans(states)], []
+    for name, a, b in states:
+        layers.append((f'{name}-text.png', a, b))
         side = f'{name}-side.png'
-        if sides and read(sides[-1][0]) == read(side):
+        if sides and sides[-1][2] == a and read(sides[-1][0]) == read(side):
             sides[-1] = (*sides[-1][:2], b)
         else:
             sides.append((side, a, b))
-    return layers + [(name, a, b - a, HEADER_FADE) for name, a, b in sides]
+    return [(name, a, b - a, HEADER_FADE) for name, a, b in layers + sides]
+
+
+def panel_moves(clip, timeline):
+    """Cada mudança de altura do vídeo e da legenda: (início, fim, abre). O vídeo sobe antes de o painel
+    entrar e desce depois que ele sai. Em "wide" o quadro não muda de tamanho."""
+    if clip['crop'] == 'wide':
+        return []
+    moves = []
+    for a, b in panel_spans(block_states(clip, timeline)):
+        moves += [(a - PANEL_MOVE, a, False)] if a > 0 else []
+        moves += [(b, b + PANEL_MOVE, True)] if b < timeline.duration else []
+    return moves
+
+
+def open_at_start(clip, timeline):
+    if clip['crop'] == 'wide':
+        return False
+    return not any(a <= 0 for a, _ in panel_spans(block_states(clip, timeline)))
+
+
+def openness(clip, timeline, begin):
+    """Expressão do FFmpeg: 0 com o painel, 1 sem ele, com aceleração suave. t é o relógio do trecho."""
+    parts = ['1' if open_at_start(clip, timeline) else '0']
+    parts += [f"{'+' if opens else '-'}(0.5-0.5*cos(PI*clip((t+{begin:.4f}-({a:.4f}))/{b - a:.4f},0,1)))"
+              for a, b, opens in panel_moves(clip, timeline)]
+    return '(' + ''.join(parts) + ')'
 
 
 def make_question(manifest, clip, folder):
@@ -432,17 +504,23 @@ def art_plate(item, path, target):
 
 
 def range_graph(clip, timeline, x):
-    """Um trecho contínuo do master. A câmera nunca muda de tamanho; artes, cabeçalho e legendas
+    """Um trecho contínuo do master. A câmera cresce só quando o painel sai; artes, cabeçalho e legendas
     seguem o relógio do Short, então uma emenda no meio delas não reinicia o fade."""
     seconds, begin = x['frames'] / c.FPS, x['begin']
     if clip['crop'] == 'wide':
-        view = f'scale={W}:{WIDE_H}:flags=lanczos,pad={W}:{H}:0:{WIDE_TOP}'
+        opened = '0'
+        view = f'scale={W}:{WIDE_H}:flags=lanczos,pad={W}:{H}:0:{WIDE_TOP}:color=0x0F1012,setsar=1[cam];'
     else:
         # Recorta na resolução da gravação: de um original 4K, o quadro final é reduzido, nunca ampliado.
+        opened = openness(clip, timeline, begin)
+        zoom = f'(1+{OPEN_SHIFT / VIDEO_H}*{opened})'
         view = (f"crop='trunc(iw*{reframe.CROP_W}/{reframe.SOURCE_W}/2)*2':ih:"
-                f"x='({reframe.expression(clip['crop']['keyframes'], x['in'])})*iw/{reframe.SOURCE_W}':y=0,scale={W}:{VIDEO_H}:flags=lanczos,pad={W}:{H}:0:0")
-    graph = (f'[0:v]setpts=PTS-STARTPTS,fps={c.FPS},{view}:color=0x0F1012,setsar=1[cam];'
-             f'[1:v]{c.STILL}[shade];[cam][shade]overlay=0:0:shortest=1[base];')
+                f"x='({reframe.expression(clip['crop']['keyframes'], x['in'])})*iw/{reframe.SOURCE_W}':y=0,"
+                f"scale=w='4*round({W / 4}*{zoom})':h='2*round({VIDEO_H / 2}*{zoom})':eval=frame:flags=lanczos,setsar=1[video];"
+                f'color=c=0x0F1012:s={W}x{H}:r={c.FPS}[back];'
+                f"[back][video]overlay=x='(W-w)/2':y=0:shortest=1[cam];")
+    graph = (f'[0:v]setpts=PTS-STARTPTS,fps={c.FPS},{view}'
+             f"[1:v]{c.STILL}[shade];[cam][shade]overlay=x=0:y='{OPEN_SHIFT}*{opened}':shortest=1[base];")
     layers = block_layers(clip, timeline)
     for name, items in (('art', [i for i in clip['insertions'] if i['layout'] == 'center']), ('note', clip['notes'])):
         for item in items:
@@ -549,9 +627,9 @@ class Shorts:
             long.note_plate(note['text'], folder / f'note-{note["id"]}.png', (W, H), NOTE_SIZE, 780, NOTE_CENTER_Y)
         make_header(self.manifest, clip, self.root / 'assets', folder / 'header.png')
         split_block(folder, 'header')
-        make_shade(folder / 'shade.png')
+        make_shade(folder / 'shade.png', folder / 'panel.png')
         make_question(self.manifest, clip, folder)
-        write_ass(folder / 'captions.ass', cues)
+        write_ass(folder / 'captions.ass', cues, panel_moves(clip, timeline), open_at_start(clip, timeline))
         c.write_sidecars(folder / 'captions', cues)
         fonts = self.root / 'fonts'
         fonts.mkdir(exist_ok=True)
@@ -624,28 +702,29 @@ class Shorts:
             print(f'  volume: o pico limita o ganho a {allowed:.1f} dB; o alvo pedia {wanted:.1f} dB')
         return round(min(wanted, allowed), 2)
 
-    def level(self, wav):
-        """Com "limiter", chega ao volume pedido segurando só os picos; sem ele, o ganho é fixo.
+    def level(self, clip, wav):
+        """Com "limiter", a voz chega ao volume padrão; sem ele, o ganho é fixo.
         Devolve o ganho que falta aplicar, o arquivo de voz e o ganho total."""
         audio = self.manifest.get('audio', {})
         if not audio.get('limiter'):
             gain = self.gain(wav)
             return gain, wav, gain
-        ceiling, target = audio.get('truePeakDbtp', -1.5) - .5, wav.with_name('speech-level.wav')
-        measured = c.measure_loudness(self.runner, wav)
-        gain = audio['targetLufs'] - measured['integratedLufs']
-        for _ in range(3):
-            require(gain + measured['truePeakDbtp'] - ceiling <= LIMITER_MAX,
-                    f'audio: chegar a {audio["targetLufs"]} LUFS exige segurar os picos demais; use um alvo mais baixo.')
-            # Em 192 kHz o limitador enxerga os picos entre amostras.
-            c.run(self.runner, c.FFMPEG + ['-i', wav, '-af', f'volume={gain:.2f}dB,aresample=192000,'
-                                           f'alimiter=limit={10 ** (ceiling / 20):.4f}:attack=5:release=80:level=0:latency=1,aresample=48000',
-                                           '-c:a', 'pcm_s16le', target], 'volume da voz')
-            missing = audio['targetLufs'] - c.measure_loudness(self.runner, target)['integratedLufs']
-            if abs(missing) < .3:
-                break
-            gain += missing
-        return 0.0, target, round(gain, 2)
+        target = wav.with_name('speech-level.wav')
+        report = voice.treat(self.runner, wav, target, audio)
+        voice.write_report(self.folder(clip) / 'audio', report, clip['id'])
+        return 0.0, target, report['gainDb']
+
+    def audio(self, clip):
+        """Analisa e trata só a voz, para ouvir antes de renderizar: voz-antes.wav e voz-depois.wav."""
+        require(self.manifest.get('audio', {}).get('limiter'), 'Defina audio com targetLufs, limiter e leveling em shorts.json.')
+        folder = self.folder(clip) / 'audio'
+        folder.mkdir(exist_ok=True)
+        wav = folder / 'speech.wav'
+        self.speech_audio(clip, wav)
+        _, treated, _ = self.level(clip, wav)
+        os.replace(treated, folder / 'voz-depois.wav')
+        os.replace(wav, folder / 'voz-antes.wav')
+        print(f'{clip["id"]}: {folder / "voz.md"}')
 
     def frame(self, video, seconds, target):
         c.run(self.runner, c.FFMPEG + ['-ss', seconds, '-i', video, '-frames:v', '1', '-q:v', '2', target], f'quadro em {seconds:.2f} s')
@@ -672,8 +751,10 @@ class Shorts:
             self.frame(self.source, t, path)
             with Image.open(path) as source:
                 image = source.convert('RGB').resize((960, 540))
-            x = reframe.position(keyframes, t) / 2
-            ImageDraw.Draw(image).rectangle((x, 1, x + reframe.CROP_W / 2 - 1, 538), outline=c.RED[:3], width=6)
+            # O retângulo é o que sobra quando o painel sai e o vídeo cresce.
+            visible = reframe.CROP_W / (1 + OPEN_SHIFT / VIDEO_H)
+            x = (reframe.position(keyframes, t) + (reframe.CROP_W - visible) / 2) / 2
+            ImageDraw.Draw(image).rectangle((x, 1, x + visible / 2 - 1, 538), outline=c.RED[:3], width=6)
             image.save(path, quality=92)
             images.append((path, f'{t:.1f} s'))
         c.contact_sheet(images, folder / 'contact-sheet.jpg')
@@ -688,6 +769,8 @@ class Shorts:
         for item in clip['insertions'] + clip['notes']:
             a, b = timeline.span(item)
             times |= {a + .15: item['id'], (a + b) / 2: item['id'], b - .15: item['id']}
+        for a, b, opens in panel_moves(clip, timeline):
+            times |= {(a + b) / 2: 'painel saiu' if opens else 'painel entra', b + (.1 if opens else .25): 'sem painel' if opens else 'painel'}
         return times
 
     def preview(self, clip):
@@ -738,15 +821,16 @@ class Shorts:
         c.join_videos(self.runner, [*speech, end], work / 'concat.txt', joined)
         total = duration + POST_ROLL
         self.speech_audio(clip, wav)
-        gain, voice, applied = self.level(wav)
-        c.write_json(folder / 'audio.json', {'gainDb': applied, 'limiter': voice != wav})
-        # A música acompanha o volume da voz: foi mixada para uma fala em -18 LUFS.
-        music = self.manifest.get('audio', {}).get('targetLufs', -18) + 18 if voice != wav else 0
+        gain, speech_wav, applied = self.level(clip, wav)
+        c.write_json(folder / 'audio.json', {'gainDb': applied, 'limiter': speech_wav != wav})
+        # A música fica sempre abaixo da voz.
+        closing = c.media_root() / '_marca' / CLOSING
+        music = voice.music_gain(self.runner, closing, 'short', self.manifest['audio']['targetLufs']) if speech_wav != wav else 0
         # A música da marca só começa depois da fala, com entrada e saída suaves já prontas na peça.
         audio = (f'[1:a]volume={gain}dB,apad=whole_dur={total:.6f}[speech];'
                  f'[2:a]aresample=48000,volume={music}dB,adelay={round(duration * 48000)}S:all=1[music];'
                  f'[speech][music]amix=inputs=2:normalize=0:duration=first,atrim=duration={total:.6f}[a]')
-        c.run(self.runner, c.FFMPEG + ['-i', joined, '-i', voice, '-vn', '-i', c.media_root() / '_marca' / CLOSING,
+        c.run(self.runner, c.FFMPEG + ['-i', joined, '-i', speech_wav, '-vn', '-i', closing,
                                        '-filter_complex', audio, '-map', '0:v:0', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac',
                                        '-b:a', '320k', '-ar', '48000', '-ac', '2', '-movflags', '+faststart', partial],
               f'{clip["id"]}: áudio e entrega')
@@ -773,7 +857,7 @@ class Shorts:
         self.speech_audio(clip, folder / 'reference.wav', 16000, 1, fade=0)
         audio = c.read_json(self.folder(clip) / 'audio.json')
         report = compare_audio(self.runner, duration, output, folder, audio['gainDb'], audio['limiter'])
-        report.update(id=clip['id'], loudness=c.measure_loudness(self.runner, output),
+        report.update(id=clip['id'], loudness=c.measure_loudness(self.runner, output), voice=voice.recheck(folder / 'delivery.wav', [(duration, duration + POST_ROLL)]),
                       manualListening='pendente', windowsPlayer='pendente')
         c.write_json(folder / 'audio.json', report)
         self.check_quality(clip, output, folder)
@@ -826,18 +910,18 @@ def compare_audio(runner, duration, output, folder, expected_gain=0.0, limited=F
     gain = float(20 * np.log10(np.sqrt(np.mean(b ** 2)) / np.sqrt(np.mean(a ** 2))))
     tail = delivery[round((duration + .15) * 16000):]
     level = lambda x: round(float(20 * np.log10(max(1e-6, np.sqrt(np.mean(x ** 2))))), 1)  # noqa: E731
-    voice, music = level(b), level(tail)
-    return {'correlation': coefficient, 'lagMs': lag / 16, 'gainDb': gain, 'expectedGainDb': expected_gain, 'speechDb': voice, 'closingDb': music,
-            # O limitador reduz só os picos: o ganho médio fica um pouco abaixo do pedido.
-            'limiter': limited, 'passed': coefficient > (.95 if limited else .98) and abs(lag / 16) < 10
-            and (-2.5 if limited else -.5) < gain - expected_gain < .5 and -50 < music < voice + 1}
+    speech, music = level(b), level(tail)
+    return {'correlation': coefficient, 'lagMs': lag / 16, 'gainDb': gain, 'expectedGainDb': expected_gain, 'speechDb': speech, 'closingDb': music,
+            # O nivelamento e o limitador mudam o ganho a cada trecho: aqui só importa ser a mesma fala, no lugar certo.
+            'limiter': limited, 'passed': coefficient > (.85 if limited else .98) and abs(lag / 16) < 10
+            and (limited or abs(gain - expected_gain) < .5) and -50 < music < speech + 1}
 
 
 def main():
     c.utf8_output()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('project')
-    parser.add_argument('step', choices=['check', 'transcribe', 'pauses', 'reframe', 'prepare', 'preview', 'render', 'qa'])
+    parser.add_argument('step', choices=['check', 'transcribe', 'pauses', 'reframe', 'audio', 'prepare', 'preview', 'render', 'qa'])
     parser.add_argument('--clip', help='processar somente este corte')
     args = parser.parse_args()
     shorts = Shorts(args.project)

@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 import common as c
+import voice
 
 BLOCK = 8 * 1024 * 1024
 EXTENSIONS = ('.mp4', '.mov', '.m4v', '.mkv')
@@ -159,6 +160,42 @@ def normalize(runner, source, clip, work, label):
     return video, audio
 
 
+def even_clips(runner, clips, wavs, work):
+    """Iguala a fala entre clipes com um ganho fixo por clipe. O tratamento da voz acontece depois, na edição."""
+    infos = []
+    for wav in wavs:
+        mono = work / 'analise.wav'
+        c.extract_wav(runner, wav, mono)
+        infos.append(voice.analyze(mono))
+        mono.unlink()
+    result = []
+    for clip, wav, gain in zip(clips, wavs, voice.even_gains(infos)):
+        clip['gainDb'] = gain
+        if abs(gain) < 1:
+            result.append(wav)
+            continue
+        target = wav.with_name(wav.stem + '-igual.wav')
+        c.run(runner, c.FFMPEG + ['-i', wav, '-af', f'volume={gain}dB,alimiter=limit=0.89:level=0:latency=1', '-c:a', 'pcm_s16le', target], 'igualar volume')
+        print(f'  {clip["file"]}: volume da fala {gain:+.1f} dB, para igualar aos outros')
+        result.append(target)
+    return result
+
+
+def measure_voice(project, source):
+    """Mede a gravação ao entrar no projeto e avisa quando ela está baixa demais."""
+    runner, mono = c.make_runner(c.PROJECTS / project / 'qa/logs'), source.with_name('analise.wav')
+    c.extract_wav(runner, source, mono)
+    info, loudness = voice.analyze(mono), c.measure_loudness(runner, source)
+    mono.unlink()
+    if info['level'] is None:
+        print('ATENÇÃO: não encontrei fala na gravação.')
+        return {'loudness': loudness, 'speechSeconds': info['speechSeconds']}
+    print(f'Voz: {loudness["integratedLufs"]:.1f} LUFS, {len(info["quiet"])} trecho(s) em que ela baixa; o tratamento leva tudo a -14 LUFS.')
+    if loudness['integratedLufs'] < voice.LOW_SOURCE:
+        print('ATENÇÃO: gravação baixa demais; o som da sala pode aparecer. Ouça voz-depois.wav antes do render.')
+    return {'loudness': loudness, 'noiseDb': info['noise'] and round(info['noise'], 1), 'spreadDb': info['spreadDb'], 'toneDb': info['toneDb'], 'quiet': info['quiet']}
+
+
 def join_clips(sources, clips, folder, target):
     """Copia os originais, uniformiza um clipe por vez e junta. Se parar no meio, repetir o comando continua."""
     c.require(not any(map(is_hdr, clips)), 'Há clipe em HDR. Grave com HDR desligado ou traga esse clipe convertido.')
@@ -181,7 +218,8 @@ def join_clips(sources, clips, folder, target):
     parts = [normalize(runner, x['copy'], x, work, f'clipe {i}/{len(clips)}') for i, x in enumerate(clips, 1)]
     video, audio, partial = work / 'joined.mp4', work / 'joined.wav', work / 'joined.partial.mov'
     c.join_videos(runner, [v for v, _ in parts], work / 'video.txt', video)
-    c.write_concat(work / 'audio.txt', [a for _, a in parts])
+    evened = even_clips(runner, clips, [a for _, a in parts], work)
+    c.write_concat(work / 'audio.txt', evened)
     c.run(runner, c.FFMPEG + ['-f', 'concat', '-safe', '0', '-i', work / 'audio.txt', '-c', 'copy', '-rf64', 'auto', audio], 'juntar som')
     c.run(runner, c.FFMPEG + ['-i', video, '-i', audio, '-map', '0:v:0', '-map', '1:a:0', '-c', 'copy', partial], 'montar gravação')
     out, _ = runner.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=codec_type,nb_frames,duration', '-of', 'json', str(partial)], 'conferir')
@@ -189,7 +227,7 @@ def join_clips(sources, clips, folder, target):
     c.require(int(streams['video']['nb_frames']) == sum(x['frames'] for x in clips)
               and all(abs(float(s['duration']) - seconds) < .02 for s in streams.values()), 'A junção ficou com duração errada.')
     os.rename(partial, target)
-    for path in {video, audio, *(p for pair in parts for p in pair)}:
+    for path in {video, audio, *evened, *(p for pair in parts for p in pair)}:
         path.unlink()
     return c.resources(runner)
 
@@ -221,10 +259,11 @@ def ingest(project, sources, only_list=False):
         if is_hdr(info):
             print('ATENÇÃO: gravação em HDR; as cores precisam de teste antes do render.')
     (root / 'assets').mkdir(parents=True, exist_ok=True)
+    report['voice'] = measure_voice(project, target)
     c.write_json(root / 'source-report.json', report)
     c.write_json(manifest, {
         'schemaVersion': 1, 'source': f'{project}/{target.name}', 'sourceDuration': report['durationSeconds'],
-        'output': project, 'version': 1, 'audio': {'gainDb': 0}, 'intro': True, 'endScreen': True,
+        'output': project, 'version': 1, 'audio': voice.STANDARD, 'intro': True, 'endScreen': True,
         'cuts': [], 'insertions': [], 'notes': [], 'corrections': [], 'chapters': [], 'publishing': {}})
     print(f'Pronto: {manifest}. Próximo passo: npm run long -- {project} transcribe')
 

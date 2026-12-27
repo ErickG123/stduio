@@ -26,6 +26,7 @@ Se a gravação veio em vários arquivos, passe a pasta: `npm run ingest -- MA-I
 | Validar | `npm run long -- <id> check` |
 | Transcrever | `npm run long -- <id> transcribe` |
 | Propor cortes | `npm run analyze -- <id>` |
+| Analisar e ouvir a voz tratada | `npm run long -- <id> audio` |
 | Gerar cards | `npm run cards -- <id>` |
 | Ver enquadramentos | `npm run long -- <id> plates` e `preview` |
 | Legendas externas | `npm run long -- <id> captions` |
@@ -36,11 +37,21 @@ Se a gravação veio em vários arquivos, passe a pasta: `npm run ingest -- MA-I
 
 Todos os tempos de `edit.json` são da gravação original. Para revisar, aumente `version`: só os trechos alterados são renderizados de novo. Nenhum comando sobrescreve um vídeo pronto.
 
-`layout` aceita `rail` (capa ao lado), `center` (imagem sobre a câmera) e `full` (PNG transparente de 1920x1080). `notes` escreve a correção de uma fala na tela. Em `audio`, use `gainDb` ou `targetLufs`, nunca os dois.
+`layout` aceita `rail` (capa ao lado), `center` (imagem sobre a câmera) e `full` (PNG transparente de 1920x1080). `notes` escreve a correção de uma fala na tela. Em `audio`, o padrão que o `ingest` já escreve vale para todo vídeo; ver "Áudio".
 
 `npm run cards` também faz a ficha do mangá (preço, editora, lançamento, volumes), com fonte e data obrigatórias em cada valor. Medidas, tempos e regras de preço estão em `.agents/references/editing-standard.md`.
 
 `chapters` e `publishing` são opcionais até a entrega. Os capítulos usam tempos da gravação e saem em `publishing.md` nos tempos do vídeo final.
+
+## Áudio
+
+Vale para longos e Shorts: `"audio": { "targetLufs": -14, "truePeakDbtp": -1.5, "limiter": true, "leveling": true }`.
+
+1. O `ingest` mede a gravação, lista os trechos em que a voz baixa e avisa se ela estiver baixa demais. Com vários clipes, iguala a fala entre eles.
+2. `audio` trata só a voz já cortada e deixa `voz.md`, `voz-antes.wav` e `voz-depois.wav` para ouvir: em `qa/<versão>/` nos longos e em `clips/<corte>/audio/` nos Shorts. O render repete o mesmo tratamento.
+3. O `qa` mede de novo o arquivo exportado e aponta trechos que ainda ficaram baixos.
+
+`leveling` sobe os trechos baixos; `limiter` segura os picos. Redução de ruído e correção de timbre entram sozinhas, leves, só quando a análise pede. A música da intro, da tela final e do encerramento é ajustada para ficar abaixo da voz. O código está em `scripts/pipeline/voice.py`. Projetos antigos com `gainDb` continuam iguais. Se `source` for um master já tratado, tire o bloco `audio`, para não tratar duas vezes.
 
 ## Intro e tela final
 
@@ -69,10 +80,11 @@ Os Shorts recebem o mesmo tratamento dos longos, adaptado para 9:16. Todos os te
 | Juntar momentos | troque `sourceIn`/`sourceOut` por `parts`, na ordem em que devem aparecer |
 | Artes e cards | `insertions` com `layout` `center` (capa sobre a câmera) ou `full` (card de `cards.json` com `"format": "vertical"`) |
 | Correção na tela | `notes`, como no longo |
-| Volume | padrão: `targetLufs: -14` com `"limiter": true`, que segura só os picos. Sem `limiter`, o ganho é fixo e o pico limita o volume. Se `source` for um master já tratado, tire o bloco `audio` |
+| Painel | `panel` lista os momentos do título: `{ "id", "sourceIn", "sourceOut", "reason" }`. Sem o campo, ele fica nos 4 primeiros segundos; `[]` tira o título. Fichas e cards `full` abrem o painel sozinhos |
+| Volume | igual ao dos longos; ver "Áudio" |
 | Textos | `title` e `description` são do YouTube; os Shorts são feitos para o YouTube. `reels` e `tiktok` são opcionais. Saem em `clips/<id>/publishing.md` |
 
-O vídeo ocupa a parte de cima e escurece em degradê até a legenda; embaixo dela, um painel fixo mostra obra, ficha ou card. `cover` na raiz do arquivo é a capa mostrada ao lado do título. Medidas em `.agents/references/editing-standard.md`. A lateral dos longos não existe em 9:16. Os Shorts não usam a intro nem a tela final do canal: começam direto no assunto e terminam no encerramento animado de 4,5 s, com um trecho baixo da música da intro, sobre o qual o fluxo escreve a pergunta do Short. A prévia renderiza os trechos em qualidade final, e o render os reaproveita.
+O vídeo ocupa a parte de cima e escurece em degradê até a legenda; embaixo dela, um painel mostra obra, ficha ou card só nos momentos escolhidos. Sem o painel, vídeo e legenda descem e a imagem aparece mais. `cover` na raiz do arquivo é a capa mostrada ao lado do título. Medidas em `.agents/references/editing-standard.md`. A lateral dos longos não existe em 9:16. Os Shorts não usam a intro nem a tela final do canal: começam direto no assunto e terminam no encerramento animado de 4,5 s, com um trecho baixo da música da intro, sobre o qual o fluxo escreve a pergunta do Short. A prévia renderiza os trechos em qualidade final, e o render os reaproveita.
 
 Todos aceitam `--clip <id>`. Os comandos `shorts:from-video`, `shorts:approve`, `shorts:render` e `vertical:*` continuam disponíveis para o fluxo anterior em Remotion e para vertical nativo.
 
